@@ -1,15 +1,16 @@
 import { layouts } from './form-layouts';
 import { GroupedPaper } from './grouped-paper/grouped-paper';
-import Modal from './modal/modal';
 import { isOrderGroup, orderGroupTitles } from './orders/order-group-titles';
+import { OrderGroupModal } from './orders/order-group-modal';
+import { PrescriptionChart } from './orders/prescription-chart';
+import { usePatientDetails } from './orders/use-patient-details';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { printPageLabel } from '../domain/print-page-label';
 import {
   adoptCurrentRecipientFromValues,
   readCurrentRecipient,
 } from '../storage/repositories/current-recipient';
-import ui from '../styles/ui';
+import { PrintActions } from './print-actions';
 import { RecipientToolbar } from './site-navigation/recipient-toolbar';
 import type { AppPage } from './site-navigation/site-navigation';
 import { RecipientDatabaseModal } from './transfusion-protocol/recipient-database-modal';
@@ -24,6 +25,7 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
     (value): value is keyof typeof orderGroupTitles | null => value === null || isOrderGroup(value),
   );
   const [recipient, setRecipient] = useState(readCurrentRecipient);
+  const { values: patientDetails, change: changePatientDetails } = usePatientDetails(recipient);
   const [registryOpen, setRegistryOpen] = useSessionState(
     `rao:ui:${page}:registry`,
     false,
@@ -53,24 +55,7 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
             onOpenCurrentRecipient={() => setRegistryOpen(true)}
             onOpenRecipients={() => setRegistryOpen(true)}
           />
-          <div className="print-actions" aria-label="Панель действий">
-            <button type="button" className={`${ui.dangerButton} ${ui.toolbarButton}`} disabled>
-              Очистить бланк
-            </button>
-            <button type="button" className={`${ui.successButton} ${ui.toolbarButton}`} disabled>
-              Сохранить
-            </button>
-            {pages.map((_, index) => (
-              <button
-                key={index}
-                type="button"
-                className={`${ui.primaryButton} ${ui.toolbarButton} print-button`}
-                onClick={() => printPage(index + 1)}
-              >
-                {printPageLabel(index + 1, pages.length)}
-              </button>
-            ))}
-          </div>
+          <PrintActions pageCount={pages.length} onPrint={printPage} />
         </div>
       </header>
       <GroupedPaper
@@ -91,12 +76,21 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
             }
             className={page === 'orders' ? 'orders-paper' : undefined}
           >
-            {content}
+            {page === 'orders' && index === 0 ? (
+              <PrescriptionChart values={patientDetails} />
+            ) : (
+              content
+            )}
           </section>
         ))}
       </GroupedPaper>
       {activeGroup && (
-        <Modal title={orderGroupTitles[activeGroup]} onClose={() => setActiveGroup(null)} />
+        <OrderGroupModal
+          group={activeGroup}
+          values={patientDetails}
+          onChange={changePatientDetails}
+          onClose={() => setActiveGroup(null)}
+        />
       )}
       {registryOpen && (
         <RecipientDatabaseModal

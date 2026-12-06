@@ -44,6 +44,8 @@
   vertical-align: top;
   font-weight: bold;
   padding: 0.5mm 1.5mm;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .patient-chart p {
@@ -52,7 +54,7 @@
 
 .day-blank {
   display: inline-block;
-  width: 5mm;
+  min-width: 5mm;
 }
 
 .patient-chart tr:nth-child(1) {
