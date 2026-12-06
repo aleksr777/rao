@@ -4,8 +4,7 @@ import { isOrderGroup, orderGroupTitles } from './orders/order-group-titles';
 import { OrderGroupModal } from './orders/order-group-modal';
 import { PrescriptionChart } from './orders/prescription-chart';
 import { usePatientDetails } from './orders/use-patient-details';
-import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { useState } from 'react';
 import {
   adoptCurrentRecipientFromValues,
   readCurrentRecipient,
@@ -14,11 +13,12 @@ import { PrintActions } from './print-actions';
 import { RecipientToolbar } from './site-navigation/recipient-toolbar';
 import type { AppPage } from './site-navigation/site-navigation';
 import { RecipientDatabaseModal } from './transfusion-protocol/recipient-database-modal';
+import { usePagePrint } from './use-page-print';
 import { isBoolean, useSessionState } from './workspace-session/use-session-state';
 
 export const BlankForm = ({ page }: { page: AppPage }) => {
   const { title, pages, orientation } = layouts[page];
-  const [printPageNumber, setPrintPageNumber] = useState<number | null>(null);
+  const { printPageNumber, printPage } = usePagePrint(orientation);
   const [activeGroup, setActiveGroup] = useSessionState<keyof typeof orderGroupTitles | null>(
     `rao:ui:${page}:active-group`,
     null,
@@ -31,20 +31,11 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
     false,
     isBoolean,
   );
-  useEffect(() => {
-    const resetPrint = () => setPrintPageNumber(null);
-    window.addEventListener('afterprint', resetPrint);
-    return () => window.removeEventListener('afterprint', resetPrint);
-  }, []);
-  const printPage = (number: number) => {
-    flushSync(() => setPrintPageNumber(number));
-    window.print();
-  };
   const refreshRecipient = () => setRecipient(readCurrentRecipient());
 
   return (
     <main className="app-shell" aria-label={title}>
-      <style>{`@page { size: A4 ${orientation}; margin: 0; }`}</style>
+      <style>{`@page { size: A4 ${printPageNumber !== null && orientation === 'landscape' ? 'portrait' : orientation}; margin: 0; }`}</style>
       <header className="app-header">
         <div className="toolbar-wrap">
           <RecipientToolbar
