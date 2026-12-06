@@ -12,7 +12,7 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  justify-content: center;
   padding: 0 0.4rem 1.25rem;
   margin-bottom: 1.25rem;
   border-bottom: 1px solid var(--ui-border);
@@ -20,21 +20,6 @@
 
 .brand img {
   flex-shrink: 0;
-}
-
-.brand strong {
-  display: block;
-  color: var(--ui-text-strong);
-  font-size: 1.2rem;
-  letter-spacing: 0.06em;
-}
-
-.brand span {
-  display: block;
-  margin-top: 0.25rem;
-  color: var(--ui-text-muted);
-  font-size: 0.72rem;
-  line-height: 1.4;
 }
 
 .heading {
@@ -119,14 +104,10 @@
     margin: 0;
     padding: 0;
     border: 0;
-    gap: 0.5rem;
   }
   .brand img {
     width: 2rem;
     height: 2rem;
-  }
-  .brand strong {
-    font-size: 1rem;
   }
   .brand span {
     display: none;
