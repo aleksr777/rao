@@ -26,10 +26,8 @@ const png = (input, size, name) =>
     'Lanczos',
     '-resize',
     `${size}x${size}`,
-    '-alpha',
-    'off',
     '-strip',
-    `PNG24:${output(name)}`,
+    `PNG32:${output(name)}`,
   ]);
 
 try {
@@ -46,16 +44,18 @@ try {
     `--export-filename=${master}`,
     '--export-width=2048',
     '--export-background=#fff',
-    '--export-background-opacity=1',
+    '--export-background-opacity=0',
   ]);
 
   for (const size of [16, 32, 48, 96, 192, 512]) png(master, size, `icons/rao-${size}.png`);
-  for (const size of [120, 152, 167]) png(master, size, `icons/apple-touch-${size}.png`);
-  png(master, 180, 'apple-touch-icon.png');
+  const opaque = join(temporary, 'opaque.png');
+  render([master, '-background', '#087E8B', '-alpha', 'remove', '-alpha', 'off', opaque]);
+  for (const size of [120, 152, 167]) png(opaque, size, `icons/apple-touch-${size}.png`);
+  png(opaque, 180, 'apple-touch-icon.png');
 
   const maskable = join(temporary, 'maskable.png');
   render([
-    master,
+    opaque,
     '-resize',
     '1536x1536',
     '-background',
@@ -67,9 +67,9 @@ try {
     maskable,
   ]);
   for (const size of [192, 512]) png(maskable, size, `icons/rao-maskable-${size}.png`);
-  for (const size of [70, 150, 310]) png(master, size, `icons/mstile-${size}.png`);
+  for (const size of [70, 150, 310]) png(opaque, size, `icons/mstile-${size}.png`);
   render([
-    master,
+    opaque,
     '-resize',
     '150x150',
     '-background',

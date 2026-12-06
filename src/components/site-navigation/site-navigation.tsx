@@ -37,7 +37,7 @@ export const SiteNavigation = ({ current }: { current: AppPage }) => {
   return (
     <nav ref={panel} className={styles.panel} aria-label="Бланки">
       <div className={styles.brand}>
-        <img src={`${import.meta.env.BASE_URL}favicon.svg?v=5`} width="44" height="44" alt="" />
+        <img src={`${import.meta.env.BASE_URL}favicon.svg?v=6`} width="44" height="44" alt="" />
         <div>
           <strong>РАО</strong>
           <span>Дневники и назначения</span>
