@@ -50,7 +50,7 @@ const otherTests = [
 ];
 
 const TestList = ({ labels, title }: { labels: string[]; title: string }) => (
-  <table className="investigations" aria-label={title}>
+  <table className="investigations" aria-label={title} data-cell-group="investigations">
     <colgroup>
       <col className="test-label" />
       <col span={3} />
@@ -58,7 +58,14 @@ const TestList = ({ labels, title }: { labels: string[]; title: string }) => (
     <tbody>
       {labTests.map((_, i) => (
         <tr key={i}>
-          <th scope="row">{labels[i]?.startsWith('-') ? <span>{labels[i]}</span> : labels[i]}</th>
+          <th
+            scope="row"
+            role={i === 0 ? 'button' : undefined}
+            tabIndex={i === 0 ? 0 : undefined}
+            aria-label={i === 0 ? 'Назначения' : undefined}
+          >
+            {labels[i]?.startsWith('-') ? <span>{labels[i]}</span> : labels[i]}
+          </th>
           <td />
           <td />
           <td />
@@ -82,13 +89,7 @@ const balanceRows = [
 export const InvestigationChart = () => (
   <>
     <h2 className="investigation-title">Назначение исследований</h2>
-    <div
-      className="study-tables"
-      data-cell-group="investigations"
-      role="button"
-      tabIndex={0}
-      aria-label="Назначения"
-    >
+    <div className="study-tables">
       <TestList title="Лабораторные исследования" labels={labTests} />
       <TestList title="Коагулограмма и другие исследования" labels={otherTests} />
       <table className="fluid-balance" aria-label="Гидробаланс">
