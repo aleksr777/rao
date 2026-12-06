@@ -3,24 +3,51 @@
   inset: 0 auto 0 0;
   z-index: 110;
   width: var(--sidebar-width);
-  padding: 1.4rem 0.75rem;
+  padding: 1.25rem 0.75rem;
   overflow-y: auto;
   border-right: 1px solid var(--ui-border);
   background: var(--ui-surface);
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0 0.4rem 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.brand img {
+  flex-shrink: 0;
+}
+
+.brand strong {
+  display: block;
+  color: var(--ui-text-strong);
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+}
+
+.brand span {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ui-text-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
 .heading {
   margin: 0 0.5rem 1rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 1px solid var(--ui-border);
+  padding-bottom: 0;
   color: var(--ui-text-strong);
-  font-size: var(--ui-font-section);
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
 .links {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.5rem;
 }
 
 .link {
@@ -70,10 +97,14 @@
 
 @media screen and (max-width: 1199.98px) {
   .panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
     position: sticky;
     top: 0;
     width: auto;
-    height: 3rem;
+    height: 3.75rem;
     padding: 0.25rem 0.65rem;
     overflow: visible;
     border: 0;
@@ -81,7 +112,24 @@
   }
 
   .panel + :global(.app-page-transition) :global(.app-header) {
-    top: 3rem;
+    top: 3.75rem;
+  }
+
+  .brand {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: 0.5rem;
+  }
+  .brand img {
+    width: 2rem;
+    height: 2rem;
+  }
+  .brand strong {
+    font-size: 1rem;
+  }
+  .brand span {
+    display: none;
   }
 
   .heading {
@@ -90,7 +138,7 @@
 
   .toggle {
     display: inline-flex;
-    height: 100%;
+    height: auto;
   }
 
   .toggle::before {
@@ -104,9 +152,9 @@
   .links {
     position: absolute;
     top: 100%;
-    left: 0.5rem;
+    right: 0.5rem;
     width: min(18rem, calc(100vw - 1rem));
-    max-height: calc(100vh - 3.5rem);
+    max-height: calc(100vh - 4.25rem);
     padding: 0.5rem;
     overflow-y: auto;
     border: 1px solid var(--ui-border);

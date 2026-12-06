@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 let fixture: string;
 
 beforeEach(() => {
-  fixture = mkdtempSync(join(tmpdir(), 'blood-icon-check-'));
+  fixture = mkdtempSync(join(tmpdir(), 'rao-icon-check-'));
   mkdirSync(join(fixture, 'scripts'));
   cpSync(join(root, 'scripts/check-icons.mjs'), join(fixture, 'scripts/check-icons.mjs'));
   cpSync(join(root, 'public'), join(fixture, 'public'), { recursive: true });
@@ -56,11 +56,11 @@ it('checks Windows tile references as well as HTML and manifest icons', () => {
 });
 
 it('rejects truncated PNG pixels', () => {
-  const path = join(fixture, 'public/icons/blood-16.png');
+  const path = join(fixture, 'public/icons/rao-16.png');
   writeFileSync(path, readFileSync(path).subarray(0, 33));
   const result = check();
   expect(result.status).not.toBe(0);
-  expect(result.stderr).toContain('blood-16.png: incomplete PNG image');
+  expect(result.stderr).toContain('rao-16.png: incomplete PNG image');
 });
 
 it('does not mistake a commented-out SVG path for a drawing', () => {
