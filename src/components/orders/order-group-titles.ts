@@ -1,0 +1,14 @@
+export const orderGroupTitles = {
+  patientDetails: 'Основные данные',
+  nutrition: 'Питание',
+  respiratorySupport: 'Респираторная поддержка',
+  prescriptions: 'Основные назначения',
+  dispenser: 'Назначения через дозатор',
+  infusion: 'Назначение инфузии',
+  investigations: 'Назначения',
+  medicationPatient: 'Данные пациента',
+  controlledMedications: 'Назначение НС и ПВ',
+} as const;
+
+export const isOrderGroup = (value: unknown): value is keyof typeof orderGroupTitles =>
+  typeof value === 'string' && Object.prototype.hasOwnProperty.call(orderGroupTitles, value);

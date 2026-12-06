@@ -20,9 +20,19 @@ export const PrescriptionChart = () => (
       </colgroup>
       <tbody>
         <tr>
-          <td colSpan={2}>№ медицинской карты:</td>
-          <td rowSpan={2}>Диагноз:</td>
-          <td rowSpan={3}>
+          <td
+            colSpan={2}
+            data-cell-group="patientDetails"
+            role="button"
+            tabIndex={0}
+            aria-label="Основные данные"
+          >
+            № медицинской карты:
+          </td>
+          <td rowSpan={2} data-cell-group="patientDetails">
+            Диагноз:
+          </td>
+          <td rowSpan={3} data-cell-group="patientDetails">
             Дата:
             <p>
               Пребывает в РАО:
@@ -37,21 +47,43 @@ export const PrescriptionChart = () => (
           </td>
         </tr>
         <tr>
-          <td colSpan={2}>Фамилия, имя, отчество (при наличии):</td>
+          <td colSpan={2} data-cell-group="patientDetails">
+            Фамилия, имя, отчество (при наличии):
+          </td>
         </tr>
         <tr>
-          <td>Возраст:</td>
-          <td>Масса тела:</td>
-          <td>Аллергические реакции:</td>
+          <td data-cell-group="patientDetails">Возраст:</td>
+          <td data-cell-group="patientDetails">Масса тела:</td>
+          <td data-cell-group="patientDetails">Аллергические реакции:</td>
         </tr>
         <tr>
-          <td colSpan={6}>Питание:</td>
+          <td
+            colSpan={6}
+            data-cell-group="nutrition"
+            role="button"
+            tabIndex={0}
+            aria-label="Питание"
+          >
+            Питание:
+          </td>
         </tr>
         <tr>
-          <td colSpan={6}>Респираторная поддержка:</td>
+          <td
+            colSpan={6}
+            data-cell-group="respiratorySupport"
+            role="button"
+            tabIndex={0}
+            aria-label="Респираторная поддержка"
+          >
+            Респираторная поддержка:
+          </td>
         </tr>
       </tbody>
     </table>
-    <HourlyGrid title="Почасовые назначения" groups={groups} />
+    <HourlyGrid
+      title="Почасовые назначения"
+      groups={groups}
+      groupIds={['prescriptions', 'dispenser', 'infusion']}
+    />
   </>
 );

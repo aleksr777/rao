@@ -9,9 +9,10 @@ type Props = {
   title: string;
   groups: HourlyGroup[];
   monitoring?: boolean;
+  groupIds?: string[];
 };
 
-export const HourlyGrid = ({ title, groups, monitoring }: Props) => (
+export const HourlyGrid = ({ title, groups, monitoring, groupIds }: Props) => (
   <table
     className={monitoring ? 'hour-grid monitoring' : 'hour-grid prescriptions'}
     aria-label={title}
@@ -20,7 +21,7 @@ export const HourlyGrid = ({ title, groups, monitoring }: Props) => (
       <col className="row-label" />
       <col span={24} />
     </colgroup>
-    <thead>
+    <thead data-cell-group={groupIds?.[0]}>
       <tr>
         <th scope="col">Время:</th>
         {hours.map((hour) => (
@@ -31,10 +32,25 @@ export const HourlyGrid = ({ title, groups, monitoring }: Props) => (
       </tr>
     </thead>
     {groups.map(({ rows, dashed }, group) => (
-      <tbody key={group} className={dashed ? 'dashed' : undefined}>
+      <tbody
+        key={group}
+        className={dashed ? 'dashed' : undefined}
+        data-cell-group={groupIds?.[group]}
+      >
         {rows.map((label, index) => (
           <tr key={index}>
-            <th scope="row">{label}</th>
+            <th
+              scope="row"
+              tabIndex={groupIds?.[group] && index === 0 ? 0 : undefined}
+              role={groupIds?.[group] && index === 0 ? 'button' : undefined}
+              aria-label={
+                groupIds?.[group] && index === 0
+                  ? ['Основные назначения', 'Назначения через дозатор', 'Назначение инфузии'][group]
+                  : undefined
+              }
+            >
+              {label}
+            </th>
             {hours.map((hour) => (
               <td key={hour} />
             ))}

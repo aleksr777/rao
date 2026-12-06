@@ -82,7 +82,13 @@ const balanceRows = [
 export const InvestigationChart = () => (
   <>
     <h2 className="investigation-title">Назначение исследований</h2>
-    <div className="study-tables">
+    <div
+      className="study-tables"
+      data-cell-group="investigations"
+      role="button"
+      tabIndex={0}
+      aria-label="Назначения"
+    >
       <TestList title="Лабораторные исследования" labels={labTests} />
       <TestList title="Коагулограмма и другие исследования" labels={otherTests} />
       <table className="fluid-balance" aria-label="Гидробаланс">

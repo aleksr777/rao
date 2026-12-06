@@ -1,4 +1,7 @@
 import { layouts } from './form-layouts';
+import { GroupedPaper } from './grouped-paper/grouped-paper';
+import Modal from './modal/modal';
+import { isOrderGroup, orderGroupTitles } from './orders/order-group-titles';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { printPageLabel } from '../domain/print-page-label';
@@ -15,6 +18,11 @@ import { isBoolean, useSessionState } from './workspace-session/use-session-stat
 export const BlankForm = ({ page }: { page: AppPage }) => {
   const { title, pages, orientation } = layouts[page];
   const [printPageNumber, setPrintPageNumber] = useState<number | null>(null);
+  const [activeGroup, setActiveGroup] = useSessionState<keyof typeof orderGroupTitles | null>(
+    `rao:ui:${page}:active-group`,
+    null,
+    (value): value is keyof typeof orderGroupTitles | null => value === null || isOrderGroup(value),
+  );
   const [recipient, setRecipient] = useState(readCurrentRecipient);
   const [registryOpen, setRegistryOpen] = useSessionState(
     `rao:ui:${page}:registry`,
@@ -65,11 +73,14 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
           </div>
         </div>
       </header>
-      <div
+      <GroupedPaper
         className="blank-sheets"
-        data-print-page={printPageNumber ?? undefined}
-        data-document-paper=""
-        data-orientation={orientation}
+        readOnly={page !== 'orders'}
+        printPageNumber={printPageNumber}
+        orientation={orientation}
+        onOpenGroup={(group) => {
+          if (page === 'orders' && isOrderGroup(group)) setActiveGroup(group);
+        }}
       >
         {pages.map((content, index) => (
           <section
@@ -83,7 +94,10 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
             {content}
           </section>
         ))}
-      </div>
+      </GroupedPaper>
+      {activeGroup && (
+        <Modal title={orderGroupTitles[activeGroup]} onClose={() => setActiveGroup(null)} />
+      )}
       {registryOpen && (
         <RecipientDatabaseModal
           initialRecipientId={recipient?.id}

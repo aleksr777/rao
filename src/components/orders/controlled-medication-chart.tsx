@@ -22,35 +22,48 @@ const patientFields = ['Пациент:', 'Дата рождения:', 'Ном�
 export const ControlledMedicationChart = () => (
   <div className="controlled-medications">
     <h2>Лист назначений наркотических средств (НС) и психотропных веществ (ПВ).</h2>
-    <div className="medication-patient">
+    <div
+      className="medication-patient"
+      data-cell-group="medicationPatient"
+      role="button"
+      tabIndex={0}
+      aria-label="Данные пациента"
+    >
       {patientFields.map((label) => (
         <p key={label}>{label}</p>
       ))}
     </div>
-    <table aria-label="Назначения НС и ПВ">
-      <colgroup>
-        {columns.map(({ label, width }) => (
-          <col key={label} style={{ width: width + 'mm' }} />
-        ))}
-      </colgroup>
-      <thead>
-        <tr>
-          {columns.map(({ label }) => (
-            <th scope="col" key={label}>
-              {label}
-            </th>
+    <div
+      data-cell-group="controlledMedications"
+      role="button"
+      tabIndex={0}
+      aria-label="Назначение НС и ПВ"
+    >
+      <table aria-label="Назначения НС и ПВ">
+        <colgroup>
+          {columns.map(({ label, width }) => (
+            <col key={label} style={{ width: width + 'mm' }} />
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        {Array.from({ length: 13 }, (_, row) => (
-          <tr key={row}>
+        </colgroup>
+        <thead>
+          <tr>
             {columns.map(({ label }) => (
-              <td key={label} />
+              <th scope="col" key={label}>
+                {label}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {Array.from({ length: 13 }, (_, row) => (
+            <tr key={row}>
+              {columns.map(({ label }) => (
+                <td key={label} />
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </div>
 );
