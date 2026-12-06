@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { layouts } from './form-layouts';
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { printPageLabel } from '../domain/print-page-label';
 import {
   adoptCurrentRecipientFromValues,
@@ -10,14 +12,9 @@ import type { AppPage } from './site-navigation/site-navigation';
 import { RecipientDatabaseModal } from './transfusion-protocol/recipient-database-modal';
 import { isBoolean, useSessionState } from './workspace-session/use-session-state';
 
-const layouts = {
-  diaries: { title: 'Дневники', pages: [1], orientation: 'portrait' },
-  orders: { title: 'Назначения', pages: [1, 2], orientation: 'landscape' },
-};
-
 export const BlankForm = ({ page }: { page: AppPage }) => {
   const { title, pages, orientation } = layouts[page];
-  const paper = useRef<HTMLDivElement>(null);
+  const [printPageNumber, setPrintPageNumber] = useState<number | null>(null);
   const [recipient, setRecipient] = useState(readCurrentRecipient);
   const [registryOpen, setRegistryOpen] = useSessionState(
     `rao:ui:${page}:registry`,
@@ -25,14 +22,12 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
     isBoolean,
   );
   useEffect(() => {
-    const resetPrint = () => {
-      if (paper.current) delete paper.current.dataset.printPage;
-    };
+    const resetPrint = () => setPrintPageNumber(null);
     window.addEventListener('afterprint', resetPrint);
     return () => window.removeEventListener('afterprint', resetPrint);
   }, []);
   const printPage = (number: number) => {
-    if (paper.current) paper.current.dataset.printPage = String(number);
+    flushSync(() => setPrintPageNumber(number));
     window.print();
   };
   const refreshRecipient = () => setRecipient(readCurrentRecipient());
@@ -57,14 +52,14 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
             <button type="button" className={`${ui.successButton} ${ui.toolbarButton}`} disabled>
               Сохранить
             </button>
-            {pages.map((number) => (
+            {pages.map((_, index) => (
               <button
-                key={number}
+                key={index}
                 type="button"
                 className={`${ui.primaryButton} ${ui.toolbarButton} print-button`}
-                onClick={() => printPage(number)}
+                onClick={() => printPage(index + 1)}
               >
-                {printPageLabel(number, pages.length)}
+                {printPageLabel(index + 1, pages.length)}
               </button>
             ))}
           </div>
@@ -72,12 +67,21 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
       </header>
       <div
         className="blank-sheets"
-        ref={paper}
+        data-print-page={printPageNumber ?? undefined}
         data-document-paper=""
         data-orientation={orientation}
       >
-        {pages.map((number) => (
-          <section key={number} aria-label={`${title}, страница ${number}`} />
+        {pages.map((content, index) => (
+          <section
+            key={index}
+            aria-label={`${title}, страница ${index + 1}`}
+            data-print-hidden={
+              printPageNumber !== null && printPageNumber !== index + 1 ? true : undefined
+            }
+            className={page === 'orders' ? 'orders-paper' : undefined}
+          >
+            {content}
+          </section>
         ))}
       </div>
       {registryOpen && (

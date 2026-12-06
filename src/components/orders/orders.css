@@ -1,0 +1,239 @@
+.orders-paper {
+  padding: 5mm 12.5mm;
+  color: #000;
+  font:
+    9pt/1.05 'Times New Roman',
+    'Liberation Serif',
+    serif;
+}
+
+.orders-paper h1,
+.orders-paper h2 {
+  margin: 0;
+  font:
+    bold 12pt/1.15 'Times New Roman',
+    'Liberation Serif',
+    serif;
+}
+
+.orders-paper h1 {
+  margin-bottom: 1.5mm;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.orders-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.orders-paper th,
+.orders-paper td {
+  border: 0.15mm solid #555;
+  padding: 0 1mm;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.orders-paper .patient-chart {
+  border: 0.32mm solid #181818;
+}
+
+.patient-chart td {
+  vertical-align: top;
+  font-weight: bold;
+  padding: 0.5mm 1.5mm;
+}
+
+.patient-chart p {
+  margin: 6mm 0 0;
+}
+
+.day-blank {
+  display: inline-block;
+  width: 5mm;
+}
+
+.patient-chart tr:nth-child(1) {
+  height: 4.8mm;
+}
+
+.patient-chart tr:nth-child(2) {
+  height: 12mm;
+}
+
+.patient-chart tr:nth-child(3) {
+  height: 6.4mm;
+}
+
+.patient-chart tr:nth-child(4) {
+  height: 8.7mm;
+}
+
+.patient-chart tr:nth-child(5) {
+  height: 7.5mm;
+}
+
+.patient-chart tr:nth-child(n + 4) td {
+  vertical-align: middle;
+}
+
+.hour-grid {
+  border: 0.22mm solid #333;
+}
+
+.hour-grid thead th {
+  text-align: center;
+  padding: 0;
+  height: 4.4mm;
+  background: #f2f2f2;
+}
+
+.hour-grid thead th:first-child {
+  text-align: right;
+  padding-right: 1.6mm;
+}
+
+.prescriptions {
+  margin-top: -0.15mm;
+}
+
+.prescriptions .row-label {
+  width: 92mm;
+}
+
+.prescriptions tbody tr {
+  height: 4.4mm;
+}
+
+.prescriptions .dashed td,
+.prescriptions .dashed th {
+  border: 0.15mm dashed #888;
+}
+
+.prescriptions .dashed tr:first-child > * {
+  border-top: 0.32mm solid #222;
+}
+
+.monitoring .row-label {
+  width: 32mm;
+}
+
+.monitoring tbody th {
+  font-size: 8pt;
+}
+
+.monitoring tbody tr {
+  height: 6.25mm;
+}
+
+.monitoring tbody tr:nth-child(2) {
+  height: 8.5mm;
+}
+
+.orders-paper .investigation-title {
+  margin-top: 2mm;
+}
+
+.study-tables {
+  display: grid;
+  grid-template-columns: 83.2fr 5fr 83.4fr 11.6fr 88.4fr;
+  align-items: start;
+}
+
+.study-tables > :nth-child(2) {
+  grid-column: 3;
+}
+
+.study-tables > :nth-child(3) {
+  grid-column: 5;
+}
+
+.investigations {
+  font-size: 8pt;
+}
+
+.investigations tr {
+  height: 3.35mm;
+}
+
+.investigations .test-label {
+  width: 53%;
+}
+
+.investigations th,
+.investigations td {
+  padding: 0 0.45mm;
+}
+
+.investigations th span {
+  font-weight: normal;
+  padding-left: 0.5mm;
+}
+
+.investigations tr:nth-child(-n + 2) > * {
+  background: #f2f2f2;
+}
+
+.investigations tr:nth-child(-n + 2) th {
+  text-align: right;
+}
+
+.fluid-balance tr {
+  height: 6.7mm;
+}
+
+.fluid-balance thead th {
+  font-size: 10pt;
+  text-align: center;
+}
+
+.fluid-balance tbody tr:last-child {
+  font-weight: bold;
+}
+
+@media print {
+  .orders-paper {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+.patient-chart tr:first-child td:nth-last-child(-n + 2) {
+  font-size: 8pt;
+}
+
+.fluid-balance thead tr:first-child th {
+  font-size: 11pt;
+}
+
+.controlled-medications {
+  padding: 2mm 12mm;
+}
+
+.controlled-medications h2 {
+  font-size: 18pt;
+  text-align: center;
+}
+
+.medication-patient {
+  font-size: 12pt;
+  font-weight: bold;
+}
+
+.medication-patient p {
+  margin: 4.5mm 0;
+  min-height: 6mm;
+}
+
+.controlled-medications th {
+  height: 17.3mm;
+  padding: 0.6mm;
+  text-align: center;
+  vertical-align: top;
+}
+
+.controlled-medications td {
+  height: 7.7mm;
+}

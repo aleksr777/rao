@@ -186,14 +186,14 @@ body {
   overflow-x: auto;
   padding-bottom: 12px;
 }
-.blank-sheets section {
+.blank-sheets > section {
   width: 210mm;
   height: 297mm;
   margin: 0 auto;
   background: white;
   box-shadow: var(--ui-shadow-menu);
 }
-.blank-sheets[data-orientation='landscape'] section {
+.blank-sheets[data-orientation='landscape'] > section {
   width: 297mm;
   height: 210mm;
 }
@@ -202,7 +202,7 @@ body {
   flex-wrap: wrap;
 }
 @media print {
-  html,
+  :root,
   body,
   #root,
   .app-shell,
@@ -222,21 +222,21 @@ body {
   dialog {
     display: none !important;
   }
-  .blank-sheets section,
-  .blank-sheets[data-orientation='landscape'] section {
+  .blank-sheets > section,
+  .blank-sheets[data-orientation='landscape'] > section {
     width: auto;
-    height: 1mm;
+    height: auto;
+    min-height: 1mm;
     box-shadow: none;
     break-inside: avoid;
   }
-  .blank-sheets section + section {
+  .blank-sheets > section + section {
     page-break-before: always;
   }
-  .blank-sheets[data-print-page] section {
+  .blank-sheets[data-print-page] > section {
     page-break-before: auto;
   }
-  .blank-sheets[data-print-page='1'] section:not(:nth-child(1)),
-  .blank-sheets[data-print-page='2'] section:not(:nth-child(2)) {
+  .blank-sheets > section[data-print-hidden] {
     display: none;
   }
 }
