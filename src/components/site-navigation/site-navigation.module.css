@@ -22,14 +22,6 @@
   flex-shrink: 0;
 }
 
-.heading {
-  margin: 0 0.5rem 1rem;
-  padding-bottom: 0;
-  color: var(--ui-text-strong);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
 .links {
   display: grid;
   gap: 0.5rem;
@@ -110,10 +102,6 @@
     height: 2rem;
   }
   .brand span {
-    display: none;
-  }
-
-  .heading {
     display: none;
   }
 

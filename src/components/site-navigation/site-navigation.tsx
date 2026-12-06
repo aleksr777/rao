@@ -44,7 +44,6 @@ export const SiteNavigation = ({ current }: { current: AppPage }) => {
           alt="Логотип приложения"
         />
       </div>
-      <div className={styles.heading}>Бланки</div>
       <button
         ref={trigger}
         type="button"
