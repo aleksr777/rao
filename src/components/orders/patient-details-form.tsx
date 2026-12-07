@@ -2,7 +2,7 @@ import { FormInput, FormTextarea } from '../form-input/form-input';
 import { ModalDismissButton } from '../modal/modal';
 import ui from '../../styles/ui';
 import styles from './patient-details-form.module.css';
-import { isValidStayDay } from './stay-day';
+import { StayDayField } from './stay-day-field';
 
 export type PatientDetailsValues = {
   medicalRecordNumber: string;
@@ -35,30 +35,17 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
             onChange={(event) => onChange('medicalRecordNumber', event.target.value)}
           />
         </label>
-        <label className={styles.stayDay}>
-          Пребывает в РАО, сутки
-          <FormInput
-            name="stayDay"
-            inputMode="numeric"
-            pattern="[1-9][0-9]{0,3}"
-            maxLength={4}
-            value={values.stayDay}
-            onChange={(event) => {
-              const next = event.target.value;
-              if (next === '' || isValidStayDay(next)) onChange('stayDay', next);
-            }}
-          />
-        </label>
         <label>
-          Текущая дата
+          Дата
           <FormInput
             name="date"
             type="date"
-            showToday={false}
+            showToday
             value={values.date}
             onValueChange={(value) => onChange('date', value)}
           />
         </label>
+        <StayDayField value={values.stayDay} onChange={(value) => onChange('stayDay', value)} />
       </div>
       <label className={styles.fullWidth}>
         Фамилия, имя, отчество (при наличии)

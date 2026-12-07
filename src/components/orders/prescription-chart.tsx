@@ -1,6 +1,7 @@
 import { HourlyGrid } from './hourly-grid';
 import { formatDateInput } from '../form-input/temporal-value';
 import type { PatientDetailsValues } from './patient-details-form';
+import { formatStayDay } from './stay-day';
 
 const prescriptionRows = (label: string, count: number) =>
   Array.from({ length: count }, (_, i) => (i === 0 ? label : ''));
@@ -39,8 +40,8 @@ export const PrescriptionChart = ({ values }: { values?: PatientDetailsValues })
             <p>
               Пребывает в РАО:
               <br />
-              <span className="day-blank">{values?.stayDay}</span>
-              -е сутки
+              <span className="day-blank">{formatStayDay(values?.stayDay)}</span>
+              {!values?.stayDay && '-е сутки'}
             </p>
           </td>
           <td rowSpan={3}>Подпись медицинского работника, ответственного за назначения:</td>

@@ -67,9 +67,12 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   const dialog = screen.getByRole('dialog', { name: 'Основные данные' });
   const fields = dialog.querySelector('.ui-form-grid')!;
   expect(fields.children[0].querySelector('[name="medicalRecordNumber"]')).toBeTruthy();
-  expect(fields.children[0].querySelector('[name="stayDay"]')).toBeTruthy();
-  expect(fields.children[0].querySelector('[name="date"]')).toBeTruthy();
-  expect(screen.getByText('Текущая дата')).toBeTruthy();
+  expect(
+    [...fields.children[0].querySelectorAll('input[name]')].map((input) =>
+      input.getAttribute('name'),
+    ),
+  ).toEqual(['medicalRecordNumber', 'date', 'stayDay']);
+  expect(dialog.querySelector('label:has([name="date"])')?.textContent).toContain('Дата');
   expect(fields.children[1].querySelector('[name="fullName"]')).toBeTruthy();
   expect(fields.children[2].querySelector('[name="birthDate"]')).toBeTruthy();
   expect(fields.children[2].querySelector('output[aria-label="Возраст"]')).toBeTruthy();
@@ -96,6 +99,12 @@ it('edits the name and calculates age from the birth date and chart date', () =>
     target: { value: '01.12.2026' },
   });
   expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('36 лет');
+  fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="stayDay"]')!, {
+    target: { value: '4' },
+  });
+  expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
+    '4-е сутки',
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
   view.unmount();
   render(<BlankForm page="orders" />);

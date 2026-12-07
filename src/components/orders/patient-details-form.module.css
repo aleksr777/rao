@@ -33,6 +33,14 @@
   width: min(100%, 9.1rem);
 }
 
+.stayDayPreview {
+  margin-left: 0.45rem;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-small);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
 .ageField {
   min-width: 0;
 }
