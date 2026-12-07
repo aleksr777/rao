@@ -18,7 +18,7 @@ export const PreviousTransfusionNotice = ({
         <div>
           <div className={styles.suggestionTitle}>Найдены предыдущие трансфузии</div>
           <div className={styles.suggestionHint}>
-            Внести сведения из сохранённых протоколов в анамнез реципиента?
+            Внести сведения из сохранённых протоколов в анамнез пациента?
           </div>
         </div>
         <div className={styles.suggestionActions}>

@@ -50,7 +50,7 @@ export const RecipientExistingCard = ({
       {expanded && (
         <div className={styles.existingDetails}>
           {details.length === 0 ? (
-            <div className={styles.empty}>Сохранённых данных реципиента пока нет.</div>
+            <div className={styles.empty}>Сохранённых данных пациента пока нет.</div>
           ) : (
             details.map(({ name, label, value }) => (
               <div key={name} className={styles.existingDetail}>

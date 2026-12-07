@@ -51,7 +51,7 @@ export const RecipientNewModal = ({
     if (checking) return;
     const name = fullName.trim().replace(/\s+/g, ' ');
     if (!name) {
-      setError('Введите ФИО реципиента.');
+      setError('Введите ФИО пациента.');
       return;
     }
     setChecking(true);
@@ -66,8 +66,8 @@ export const RecipientNewModal = ({
       await onCreate(name, recipientCreationValues(values, name));
       close();
     } catch (cause) {
-      console.error('Не удалось создать реципиента:', cause);
-      setError(cause instanceof Error ? cause.message : 'Не удалось создать реципиента.');
+      console.error('Не удалось создать пациента:', cause);
+      setError(cause instanceof Error ? cause.message : 'Не удалось создать пациента.');
     } finally {
       setChecking(false);
     }
@@ -81,15 +81,15 @@ export const RecipientNewModal = ({
       await onExisting(recipient);
       close();
     } catch (cause) {
-      console.error('Не удалось использовать реципиента:', cause);
-      setError('Не удалось использовать выбранного реципиента.');
+      console.error('Не удалось использовать пациента:', cause);
+      setError('Не удалось использовать выбранного пациента.');
     } finally {
       setChecking(false);
     }
   };
 
   return (
-    <Modal title="Новый реципиент" onClose={close} className={styles.modal} dismissible={!checking}>
+    <Modal title="Новый пациент" onClose={close} className={styles.modal} dismissible={!checking}>
       {viewing && matches?.length ? (
         <>
           <RecipientMatchList

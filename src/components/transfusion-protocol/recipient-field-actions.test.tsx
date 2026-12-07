@@ -10,13 +10,13 @@ vi.mock('../../storage/repositories/recipients', () => ({
   updateRecipient: repository.update,
 }));
 vi.mock('./recipient-new-modal', () => ({
-  RecipientNewModal: () => <section role="dialog" aria-label="Новый реципиент" />,
+  RecipientNewModal: () => <section role="dialog" aria-label="Новый пациент" />,
 }));
 vi.mock('./recipient-edit-modal', () => ({
   RecipientEditModal: ({
     onSave,
   }: PropsWithChildren<{ onSave: (values: Record<string, string>) => Promise<void> }>) => (
-    <section role="dialog" aria-label="Данные реципиента">
+    <section role="dialog" aria-label="Данные пациента">
       <button type="button" onClick={() => void onSave({ recipientName: 'Петров Иван' })}>
         Сохранить
       </button>
@@ -40,12 +40,12 @@ it('puts the new-recipient action before the recipient list when no patient is s
     />,
   );
   expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-    'Новый реципиент',
-    'База данных реципиентов',
+    'Новый пациент',
+    'База данных пациентов',
   ]);
-  fireEvent.click(screen.getByRole('button', { name: 'Новый реципиент' }));
-  expect(screen.getByRole('dialog', { name: 'Новый реципиент' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'База данных реципиентов' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Новый пациент' }));
+  expect(screen.getByRole('dialog', { name: 'Новый пациент' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'База данных пациентов' }));
   expect(onOpenRecipients).toHaveBeenCalledOnce();
 });
 
@@ -64,8 +64,8 @@ it('opens the selected patient record and applies edits to the current form', as
       onSelectRecipient={onSelectRecipient}
     />,
   );
-  expect(screen.queryByRole('button', { name: 'Новый реципиент' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Редактировать данные реципиента' }));
+  expect(screen.queryByRole('button', { name: 'Новый пациент' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Редактировать данные пациента' }));
   await waitFor(() => expect(repository.get).toHaveBeenCalledWith(7));
   fireEvent.click(await screen.findByRole('button', { name: 'Сохранить' }));
   await waitFor(() =>

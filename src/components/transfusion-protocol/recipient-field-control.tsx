@@ -32,9 +32,9 @@ export const RecipientFieldControl = ({
     {!hideInput && (
       <FormInput
         name="recipientName"
-        aria-label="Фамилия, имя, отчество реципиента"
+        aria-label="Фамилия, имя, отчество пациента"
         value={value}
-        placeholder="Фамилия, имя, отчество реципиента"
+        placeholder="Фамилия, имя, отчество пациента"
         onChange={(event) => onChange(event.target.value)}
       />
     )}

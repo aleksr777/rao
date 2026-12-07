@@ -29,11 +29,11 @@ export const RecipientToolbar = ({
           <button
             type="button"
             className={`current-recipient-summary${name ? '' : ' current-recipient-summary--empty'}`}
-            title={name ? `Текущий реципиент: ${name}` : 'Текущий реципиент не выбран'}
+            title={name ? `Текущий пациент: ${name}` : 'Текущий пациент не выбран'}
             disabled={!currentRecipientAvailable}
             onClick={onOpenCurrentRecipient}
           >
-            <span className="current-recipient-summary__label">Текущий реципиент:</span>
+            <span className="current-recipient-summary__label">Текущий пациент:</span>
             {name ? (
               <>
                 <strong className="current-recipient-summary__name">{name}</strong>

@@ -28,10 +28,10 @@ export const RecipientListItem = ({
     setSelectionError('');
     try {
       if ((await onUseRecipient?.(recipient)) === false)
-        setSelectionError('Не удалось выбрать реципиента. Повторите попытку.');
+        setSelectionError('Не удалось выбрать пациента. Повторите попытку.');
     } catch (error) {
-      console.error('Не удалось выбрать реципиента:', error);
-      setSelectionError('Не удалось выбрать реципиента. Повторите попытку.');
+      console.error('Не удалось выбрать пациента:', error);
+      setSelectionError('Не удалось выбрать пациента. Повторите попытку.');
     }
   };
 

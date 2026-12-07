@@ -40,10 +40,10 @@ export const PatientDetailsSummary = ({
 
   return (
     <fieldset className={styles.group}>
-      <legend>Реципиент</legend>
+      <legend>Пациент</legend>
       {!savedDocument && !hasSelectedRecipient(values.recipientId) ? (
         <p className={styles.selectionNotice} role="status">
-          Выберите реципиента из списка или создайте нового.
+          Выберите пациента из списка или создайте нового.
         </p>
       ) : (
         <dl className={styles.summary}>

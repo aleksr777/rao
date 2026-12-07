@@ -79,9 +79,12 @@ it('selects a saved name and calculates age from the birth date and chart date',
   fireEvent.click(document.querySelector<HTMLElement>('[data-cell-group="patientDetails"]')!);
   const dialog = screen.getByRole('dialog', { name: 'Основные данные' });
   const fields = dialog.querySelector('.ui-form-grid')!;
-  expect(fields.firstElementChild?.querySelector('[name="fullName"]')).toBeTruthy();
-  expect(fields.children[1].querySelector('[name="birthDate"]')).toBeTruthy();
-  expect(fields.children[1].querySelector('output[aria-label="Возраст"]')).toBeTruthy();
+  expect(fields.children[0].querySelector('[name="medicalRecordNumber"]')).toBeTruthy();
+  expect(fields.children[0].querySelector('[name="date"]')).toBeTruthy();
+  expect(screen.getByText('Текущая дата')).toBeTruthy();
+  expect(fields.children[1].querySelector('[name="fullName"]')).toBeTruthy();
+  expect(fields.children[2].querySelector('[name="birthDate"]')).toBeTruthy();
+  expect(fields.children[2].querySelector('output[aria-label="Возраст"]')).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: 'Показать сохранённые имена пациентов' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Иванов Иван Иванович' }));

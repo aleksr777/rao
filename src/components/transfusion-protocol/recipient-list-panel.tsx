@@ -84,7 +84,7 @@ export const RecipientListPanel = ({
       <div ref={listRef} className={styles.list}>
         {loading && <div className={styles.empty}>Поиск...</div>}
         {!loading && recipients.length === 0 && (
-          <div className={styles.empty}>Реципиенты не найдены</div>
+          <div className={styles.empty}>Пациенты не найдены</div>
         )}
         {recipients.map((recipient) => (
           <RecipientListItem

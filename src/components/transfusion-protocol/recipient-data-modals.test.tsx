@@ -53,11 +53,11 @@ it('creates a recipient with only visible details and discards hidden data from 
     JSON.stringify({ recipientAbo: 'A(II)', recipientPregnanciesCount: '3' }),
   );
   render(<RecipientNewModal onCreate={onCreate} onExisting={vi.fn()} onClose={onClose} />);
-  expect(screen.getByRole('dialog', { name: 'Новый реципиент' })).toBeTruthy();
+  expect(screen.getByRole('dialog', { name: 'Новый пациент' })).toBeTruthy();
   expect(
-    screen.queryByRole('group', { name: 'Данные медицинского обследования реципиента' }),
+    screen.queryByRole('group', { name: 'Данные медицинского обследования пациента' }),
   ).toBeNull();
-  expect(screen.queryByRole('group', { name: 'Анамнез реципиента' })).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Анамнез пациента' })).toBeNull();
   fill();
   fireEvent.click(screen.getByRole('radio', { name: 'Женский' }));
   fireEvent.click(screen.getByRole('button', { name: 'Создать' }));
@@ -110,7 +110,7 @@ it('uses a matching card without applying the new draft to that recipient', asyn
 it('renames the editing modal and saves changes through the shared form', async () => {
   const onSave = vi.fn();
   render(<RecipientEditModal recipient={existing} onSave={onSave} onClose={vi.fn()} />);
-  expect(screen.getByRole('dialog', { name: 'Данные реципиента' })).toBeTruthy();
+  expect(screen.getByRole('dialog', { name: 'Данные пациента' })).toBeTruthy();
   fill();
   fireEvent.click(screen.getByRole('button', { name: 'Показать ранее введённые отделения' }));
   fireEvent.click(await screen.findByRole('button', { name: 'ОРИТ' }));

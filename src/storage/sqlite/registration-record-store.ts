@@ -25,7 +25,7 @@ export const listRegistrationRecords = async (recipientId: number) => {
 export const saveRegistrationRecord = async (values: ProtocolValuesRecord, recordId?: number) => {
   const selectedId = Number(values.recipientId);
   if (!Number.isSafeInteger(selectedId) || selectedId <= 0) {
-    throw new Error('Выберите реципиента перед сохранением листа регистрации.');
+    throw new Error('Выберите пациента перед сохранением листа регистрации.');
   }
   const db = await getDatabase();
   return withFormRecordTransaction(db, () => {

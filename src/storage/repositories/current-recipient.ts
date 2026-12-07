@@ -107,7 +107,7 @@ export const readCurrentRecipient = (): CurrentRecipient | null => {
       profile,
     };
   } catch (error) {
-    console.error('Не удалось прочитать текущего реципиента:', error);
+    console.error('Не удалось прочитать текущего пациента:', error);
     return null;
   }
 };
@@ -119,7 +119,7 @@ export const clearCurrentRecipientIfMatches = (recipientId: number) => {
   try {
     window.localStorage.removeItem(CURRENT_RECIPIENT_STORAGE_KEY);
   } catch (error) {
-    console.error('Не удалось очистить текущего реципиента:', error);
+    console.error('Не удалось очистить текущего пациента:', error);
   }
 
   return true;
@@ -136,7 +136,7 @@ const writeCurrentRecipientSnapshot = (recipient: CurrentRecipient) => {
       }),
     );
   } catch (error) {
-    console.error('Не удалось сохранить текущего реципиента:', error);
+    console.error('Не удалось сохранить текущего пациента:', error);
   }
 };
 
@@ -158,7 +158,7 @@ export const adoptCurrentRecipientFromValues = (values: ProtocolValuesRecord) =>
   try {
     window.localStorage.setItem(CURRENT_RECIPIENT_STORAGE_KEY, JSON.stringify(recipient));
   } catch (error) {
-    console.error('Не удалось восстановить текущего реципиента:', error);
+    console.error('Не удалось восстановить текущего пациента:', error);
   }
 
   return recipient;
@@ -511,7 +511,7 @@ export const updateCurrentRecipientProfile = async (
 ): Promise<RecipientRecord> => {
   const storedRecipient = readCurrentRecipient();
   if (storedRecipient && storedRecipient.id !== recipient.id) {
-    throw new Error('Текущий реципиент изменён. Повторите ввод данных.');
+    throw new Error('Текущий пациент изменён. Повторите ввод данных.');
   }
   const fullName = changes.recipientName?.trim() || recipient.fullName;
 
@@ -528,7 +528,7 @@ export const updateCurrentRecipientProfile = async (
   return runRecipientOperation(async () => {
     const activeRecipient = readCurrentRecipient();
     if (!activeRecipient || activeRecipient.id !== recipient.id) {
-      throw new Error('Текущий реципиент изменён. Повторите ввод данных.');
+      throw new Error('Текущий пациент изменён. Повторите ввод данных.');
     }
     const updatedRecipient = await updateRecipient(recipient.id, {
       ...changes,

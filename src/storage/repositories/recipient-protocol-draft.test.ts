@@ -32,14 +32,14 @@ beforeEach(() => window.localStorage.clear());
 it('switches recipients and restores an incomplete protocol on return', async () => {
   const first = {
     id: 1,
-    fullName: 'Первый реципиент',
+    fullName: 'Первый пациент',
     profile: {},
     protocolCount: 0,
     registrationCount: 0,
     componentRequestCount: 0,
     individualSelectionDirectionCount: 0,
   };
-  const second = { ...first, id: 2, fullName: 'Второй реципиент' };
+  const second = { ...first, id: 2, fullName: 'Второй пациент' };
   const values = { ...recipientProfileValuesForForms(first), componentUnitNumber: '123456' };
   adoptCurrentRecipientFromValues(values);
   let protocolDraft: Awaited<ReturnType<typeof loadProtocolDraft>> = {

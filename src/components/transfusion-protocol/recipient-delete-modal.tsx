@@ -21,16 +21,14 @@ export const RecipientDeleteModal = ({ recipient, onClose, onDelete }: Props) =>
       await onDelete();
       onClose();
     } catch (deleteError) {
-      setError(
-        deleteError instanceof Error ? deleteError.message : 'Не удалось удалить реципиента.',
-      );
+      setError(deleteError instanceof Error ? deleteError.message : 'Не удалось удалить пациента.');
     } finally {
       setDeleting(false);
     }
   };
 
   return (
-    <Modal title="Удалить реципиента?" onClose={onClose} className={styles.modal}>
+    <Modal title="Удалить пациента?" onClose={onClose} className={styles.modal}>
       <div className={styles.text}>
         Будут удалены данные <strong>{recipient.fullName}</strong>.
       </div>

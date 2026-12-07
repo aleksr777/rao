@@ -64,7 +64,7 @@ const clearStoredRequestDraft = (
     window.localStorage.setItem(storageKey, JSON.stringify(cleared));
     window.localStorage.removeItem(`${storageKey}:saved-record-id`);
   } catch (error) {
-    console.error('Не удалось очистить текущий бланк удалённого реципиента:', error);
+    console.error('Не удалось очистить текущий бланк удалённого пациента:', error);
   }
 };
 

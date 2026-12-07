@@ -35,7 +35,7 @@ vi.mock('./registration-draft', () => ({
 
 const recipient: CurrentRecipient = {
   id: 1,
-  fullName: 'Тестовый Реципиент',
+  fullName: 'Тестовый Пациент',
   profile: { recipientBirthDate: '1980-01-02', diagnosis: 'Актуальный диагноз' },
 };
 const generatedHistory = {
@@ -88,7 +88,7 @@ describe('current recipient profile', () => {
               ...recipient,
               ...counts,
               id: 2,
-              fullName: 'Другой Реципиент',
+              fullName: 'Другой Пациент',
             })
           : disconnectCurrentRecipientFromCurrentForms(recipient.id)
       ).then(() => {
@@ -143,7 +143,7 @@ describe('current recipient profile', () => {
     const result = await switchCurrentRecipient({
       ...recipient,
       id: 2,
-      fullName: 'Другой реципиент',
+      fullName: 'Другой пациент',
       protocolCount: 0,
       registrationCount: 0,
       componentRequestCount: 0,
@@ -212,7 +212,7 @@ describe('current recipient profile', () => {
     const result = await switchCurrentRecipient({
       ...recipient,
       id: 2,
-      fullName: 'Другой Реципиент',
+      fullName: 'Другой Пациент',
       protocolCount: 0,
       registrationCount: 0,
       componentRequestCount: 0,
@@ -250,7 +250,7 @@ describe('current recipient profile', () => {
     await switchCurrentRecipient({
       ...recipient,
       id: 2,
-      fullName: 'Другой Реципиент',
+      fullName: 'Другой Пациент',
       protocolCount: 0,
       registrationCount: 0,
       componentRequestCount: 0,

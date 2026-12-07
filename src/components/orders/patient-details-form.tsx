@@ -28,6 +28,26 @@ type Props = {
 export const PatientDetailsForm = ({ values, onChange }: Props) => (
   <div className={styles.form}>
     <div className={ui.formGrid}>
+      <div className={`${styles.topRow} ${styles.fullWidth}`}>
+        <label className={styles.medicalRecordNumber}>
+          № медицинской карты
+          <FormInput
+            name="medicalRecordNumber"
+            value={values.medicalRecordNumber}
+            onChange={(event) => onChange('medicalRecordNumber', event.target.value)}
+          />
+        </label>
+        <label>
+          Текущая дата
+          <FormInput
+            name="date"
+            type="date"
+            showToday={false}
+            value={values.date}
+            onValueChange={(value) => onChange('date', value)}
+          />
+        </label>
+      </div>
       <div className={styles.fullWidth}>
         <div className={ui.fieldLabel}>Фамилия, имя, отчество (при наличии)</div>
         <SavedOptionsField
@@ -57,24 +77,6 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           </output>
         </div>
       </div>
-      <label>
-        № медицинской карты
-        <FormInput
-          name="medicalRecordNumber"
-          value={values.medicalRecordNumber}
-          onChange={(event) => onChange('medicalRecordNumber', event.target.value)}
-        />
-      </label>
-      <label>
-        Дата
-        <FormInput
-          name="date"
-          type="date"
-          showToday={false}
-          value={values.date}
-          onValueChange={(value) => onChange('date', value)}
-        />
-      </label>
       <label>
         Пребывает в РАО, сутки
         <FormInput

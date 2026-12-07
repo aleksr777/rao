@@ -2,12 +2,12 @@ import ui from '../../styles/ui';
 import styles from './recipient-action-button.module.css';
 
 const actions = {
-  edit: ['Редактировать данные реципиента', ui.primaryButton],
-  database: ['База данных реципиентов', `${ui.secondaryButton} ${styles.database}`],
+  edit: ['Редактировать данные пациента', ui.primaryButton],
+  database: ['База данных пациентов', `${ui.secondaryButton} ${styles.database}`],
   disconnect: ['Отменить выбор', `${ui.button} ${styles.disconnect}`],
-  create: ['Новый реципиент', ui.successButton],
+  create: ['Новый пациент', ui.successButton],
   select: ['Выбрать', ui.primaryButton],
-  open: ['Открыть реципиента', ui.secondaryButton],
+  open: ['Открыть пациента', ui.secondaryButton],
 } as const;
 
 export type RecipientMatchAction = 'select' | 'open';

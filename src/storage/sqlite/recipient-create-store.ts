@@ -7,7 +7,7 @@ export const createRecipient = async (
   values: ProtocolValuesRecord = {},
 ): Promise<RecipientRecord> => {
   const fullName = normalizeName(fullNameValue);
-  if (!fullName) throw new Error('Укажите ФИО реципиента.');
+  if (!fullName) throw new Error('Укажите ФИО пациента.');
 
   const db = await getDatabase();
   const normalizedName = normalizeKey(fullName);

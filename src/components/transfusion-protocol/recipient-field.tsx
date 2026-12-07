@@ -52,7 +52,7 @@ export const RecipientField = ({
 
   const select = async (recipient: RecipientRecord) => {
     if ((await onSelectRecipient(recipient)) === false) {
-      throw new Error('Не удалось выбрать реципиента. Повторите действие.');
+      throw new Error('Не удалось выбрать пациента. Повторите действие.');
     }
   };
 
@@ -67,7 +67,7 @@ export const RecipientField = ({
     setLoadingRecipient(true);
     try {
       const recipient = await runRecipientOperation(() => getRecipientById(selectedId));
-      if (!recipient) throw new Error('Карточка реципиента не найдена. Выберите пациента заново.');
+      if (!recipient) throw new Error('Карточка пациента не найдена. Выберите пациента заново.');
       setEditingRecipient(recipient);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Не удалось открыть карточку.');

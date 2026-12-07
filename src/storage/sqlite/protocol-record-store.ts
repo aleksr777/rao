@@ -38,7 +38,7 @@ export const saveProtocolRecord = async (values: ProtocolValuesRecord, recordId?
   const selectedId = Number(values.recipientId);
   return withFormRecordTransaction(db, () => {
     if (recordId !== undefined && (!Number.isSafeInteger(selectedId) || selectedId <= 0)) {
-      throw new Error('Не указан реципиент сохранённого бланка.');
+      throw new Error('Не указан пациент сохранённого бланка.');
     }
     const recipientId =
       recordId !== undefined

@@ -27,7 +27,7 @@ export const PatientDetailsFields = ({
   savedDocument = false,
   archivedAge = '',
   ageReferenceDate,
-  nameLabel = 'Фамилия, имя, отчество реципиента',
+  nameLabel = 'Фамилия, имя, отчество пациента',
   requireSelection = false,
   displayOnly = false,
   onOpenRecipients,
@@ -55,14 +55,14 @@ export const PatientDetailsFields = ({
 
   return (
     <fieldset className={styles.group}>
-      <legend>Реципиент</legend>
+      <legend>Пациент</legend>
       <div className={styles.grid}>
         {canSelectRecipient || needsRecipient ? (
           <div className={styles.name}>
             <div className={styles.fieldLabel}>{nameLabel}</div>
             {needsRecipient && (
               <p className={styles.selectionNotice} role="status">
-                Выберите реципиента из списка или создайте нового, чтобы заполнить его данные.
+                Выберите пациента из списка или создайте нового, чтобы заполнить его данные.
               </p>
             )}
             {canSelectRecipient && (

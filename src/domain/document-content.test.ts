@@ -4,7 +4,7 @@ import { hasDocumentContent, type DocumentContentKind } from './document-content
 const profile = {
   recipientId: '42',
   sourceRecipientId: '42',
-  recipientName: 'Тестовый реципиент',
+  recipientName: 'Тестовый пациент',
   recipientBirthDate: '2000-01-01',
   recipientAge: '26 лет',
   recipientSex: 'Женский',

@@ -24,7 +24,7 @@ beforeEach(async () => {
   await saveProtocolDraft({
     values: {
       recipientId: '1',
-      recipientName: 'Старый Реципиент',
+      recipientName: 'Старый Пациент',
       doctorName: 'Старый Врач',
       componentUnitNumber: '76102200045636',
       reagentAntiASeries: '123',
@@ -64,7 +64,7 @@ describe('working draft reset', () => {
   });
 
   it('does not alter recipients, saved forms, or shared dropdown options', async () => {
-    const recipient = await createRecipient('Архивный Реципиент');
+    const recipient = await createRecipient('Архивный Пациент');
     const values = {
       ...completeProtocolDates,
       recipientId: String(recipient.id),

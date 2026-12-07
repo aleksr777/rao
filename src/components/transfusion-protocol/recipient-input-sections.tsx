@@ -33,7 +33,7 @@ type ExaminationProps = CommonProps & {
 export const RecipientExaminationSection = ({
   values,
   onChange,
-  title = 'Данные медицинского обследования реципиента',
+  title = 'Данные медицинского обследования пациента',
   showTitle = true,
   showAlloimmuneAntibodies = true,
 }: ExaminationProps) => (
@@ -64,7 +64,7 @@ export const RecipientHistorySection = ({
   showObstetricHistory = true,
   showTransfusionHistory = true,
 }: HistoryProps) => (
-  <InputSection title="Анамнез реципиента" showTitle={showTitle}>
+  <InputSection title="Анамнез пациента" showTitle={showTitle}>
     <RecipientHistoryFields
       values={values}
       onChange={onChange}

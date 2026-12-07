@@ -21,7 +21,7 @@ export const RecipientDisconnectButton = ({ recipientId, onDisconnected }: Props
       const result = await disconnectCurrentRecipientFromCurrentForms(recipientId);
       if (result.disconnected) onDisconnectedRef.current(recipientId);
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Не удалось отменить выбор реципиента.');
+      setError(error instanceof Error ? error.message : 'Не удалось отменить выбор пациента.');
     } finally {
       setPending(false);
     }

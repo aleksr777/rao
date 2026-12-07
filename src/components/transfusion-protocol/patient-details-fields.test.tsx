@@ -41,10 +41,10 @@ it('edits patient identity and admission fields in the shared modal section', ()
       onSelectRecipient={vi.fn()}
     />,
   );
-  const group = within(screen.getByRole('group', { name: 'Реципиент' }));
+  const group = within(screen.getByRole('group', { name: 'Пациент' }));
   expect(group.getByText('Возраст')).toBeTruthy();
   expect(group.getByText('Пол')).toBeTruthy();
-  fireEvent.change(group.getByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' }), {
+  fireEvent.change(group.getByRole('textbox', { name: 'Фамилия, имя, отчество пациента' }), {
     target: { value: 'Петров' },
   });
   fireEvent.change(group.getByLabelText('№ медицинской карты'), { target: { value: '123' } });
@@ -68,9 +68,9 @@ it('preserves the identity in an archived document while allowing the diagnosis 
       archivedAge="40 лет"
     />,
   );
-  const group = within(screen.getByRole('group', { name: 'Реципиент' }));
+  const group = within(screen.getByRole('group', { name: 'Пациент' }));
   expect(
-    (group.getByLabelText('Фамилия, имя, отчество реципиента') as HTMLInputElement).readOnly,
+    (group.getByLabelText('Фамилия, имя, отчество пациента') as HTMLInputElement).readOnly,
   ).toBe(true);
   expect(group.getByText('40 лет')).toBeTruthy();
   expect(group.queryByRole('button', { name: 'Новый' })).toBeNull();
@@ -96,10 +96,10 @@ it('blocks recipient fields until a recipient is selected, leaving selection act
     requireSelection: true,
   };
   const { rerender } = render(<PatientDetailsFields values={{}} {...selection} />);
-  const group = within(screen.getByRole('group', { name: 'Реципиент' }));
+  const group = within(screen.getByRole('group', { name: 'Пациент' }));
 
-  expect(group.getByRole('status').textContent).toContain('Выберите реципиента');
-  expect(group.queryByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeNull();
+  expect(group.getByRole('status').textContent).toContain('Выберите пациента');
+  expect(group.queryByRole('textbox', { name: 'Фамилия, имя, отчество пациента' })).toBeNull();
   expect(group.getByLabelText('Дата рождения').matches(':disabled')).toBe(true);
   expect(group.getByRole('button', { name: 'Выбрать дату' }).matches(':disabled')).toBe(true);
   expect(group.getByRole('radio', { name: 'Мужской' }).matches(':disabled')).toBe(true);
@@ -107,16 +107,16 @@ it('blocks recipient fields until a recipient is selected, leaving selection act
   expect(group.getByLabelText('№ медицинской карты').matches(':disabled')).toBe(true);
   expect(group.getByLabelText('Отделение').matches(':disabled')).toBe(true);
   expect(group.getByLabelText('Диагноз').matches(':disabled')).toBe(true);
-  fireEvent.click(group.getByRole('button', { name: 'База данных реципиентов' }));
+  fireEvent.click(group.getByRole('button', { name: 'База данных пациентов' }));
   expect(onOpenRecipients).toHaveBeenCalledOnce();
-  expect(group.getByRole('button', { name: 'Новый реципиент' })).toBeTruthy();
+  expect(group.getByRole('button', { name: 'Новый пациент' })).toBeTruthy();
   expect(onChange).not.toHaveBeenCalled();
 
   rerender(
     <PatientDetailsFields values={{ recipientId: '7', recipientName: 'Иванов' }} {...selection} />,
   );
   expect(group.queryByRole('status')).toBeNull();
-  expect(group.getByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeTruthy();
+  expect(group.getByRole('textbox', { name: 'Фамилия, имя, отчество пациента' })).toBeTruthy();
   expect(group.getByLabelText('Дата рождения').matches(':disabled')).toBe(false);
-  expect(group.getByRole('button', { name: 'Редактировать данные реципиента' })).toBeTruthy();
+  expect(group.getByRole('button', { name: 'Редактировать данные пациента' })).toBeTruthy();
 });

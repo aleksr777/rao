@@ -32,19 +32,19 @@ it('stores the complete initial profile without donor or document-only fields', 
     previousTransfusionsStatus: 'had',
     previousTransfusions: 'Трансфузия в 2020 году',
   };
-  const created = await createRecipient('  Тестовая   Реципиентка ', {
+  const created = await createRecipient('  Тестовая   Пациентка ', {
     ...values,
     donorAbo: 'B(III)',
     componentUnitNumber: '12345678901234',
   });
-  expect(created.fullName).toBe('Тестовая Реципиентка');
+  expect(created.fullName).toBe('Тестовая Пациентка');
   expect(created.profile).toEqual({ ...values, recipientName: created.fullName });
   expect((await getRecipientById(created.id)).profile).toEqual(values);
   expect(created.protocolCount).toBe(0);
 });
 
 it('creates separate same-name profiles and leaves the existing card intact', async () => {
-  const first = await createRecipient('Тестовый Реципиент', { recipientAbo: 'O(I)' });
+  const first = await createRecipient('Тестовый Пациент', { recipientAbo: 'O(I)' });
   const before = await getRecipientById(first.id);
   const second = await createRecipient(first.fullName, { recipientAbo: 'AB(IV)' });
   expect(second.id).not.toBe(first.id);

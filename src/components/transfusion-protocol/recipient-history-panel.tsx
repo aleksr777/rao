@@ -26,7 +26,7 @@ export const RecipientHistoryPanel = ({ recipient, onEdit, onDelete }: Props) =>
   return (
     <section className={styles.panel}>
       {!recipient ? (
-        <div className={styles.empty}>Выберите реципиента слева.</div>
+        <div className={styles.empty}>Выберите пациента слева.</div>
       ) : (
         <>
           <div className={styles.header}>

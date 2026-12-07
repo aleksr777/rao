@@ -26,7 +26,7 @@ export const readRecipientProtocolDraft = (recipientId: number): ProtocolValuesR
       return null;
     return values as ProtocolValuesRecord;
   } catch (error) {
-    console.error('Не удалось прочитать черновик протокола реципиента:', error);
+    console.error('Не удалось прочитать черновик протокола пациента:', error);
     return null;
   }
 };

@@ -18,7 +18,7 @@ export const RecipientMatchList = ({ matches, busy, action, onBack, onUse }: Pro
   return (
     <>
       <p className={styles.existingIntro}>
-        Найдены реципиенты с одинаковым ФИО. Сверьте сохранённые сведения и номер карточки.
+        Найдены пациенты с одинаковым ФИО. Сверьте сохранённые сведения и номер карточки.
       </p>
       <div className={styles.matchList}>
         {matches.map((recipient) => (

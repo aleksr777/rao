@@ -101,7 +101,7 @@ const RecipientDatabaseContent = ({
           readSessionState(queryKey, '', (value): value is string => typeof value === 'string'),
         );
       })
-      .catch((error: unknown) => console.error('Не удалось открыть текущего реципиента:', error))
+      .catch((error: unknown) => console.error('Не удалось открыть текущего пациента:', error))
       .finally(() => {
         if (!active) return;
         setInitializingRecipient(false);
@@ -148,7 +148,7 @@ const RecipientDatabaseContent = ({
             return null;
           });
         })
-        .catch((error: unknown) => console.error('Не удалось найти реципиентов:', error))
+        .catch((error: unknown) => console.error('Не удалось найти пациентов:', error))
         .finally(() => active && setLoading(false));
     }, 120);
     return () => {
@@ -201,7 +201,7 @@ const RecipientDatabaseContent = ({
   };
 
   return (
-    <Modal title="Реципиенты" onClose={close} className={styles.modal}>
+    <Modal title="Пациенты" onClose={close} className={styles.modal}>
       <div className={styles.body}>
         <RecipientListPanel
           query={query}

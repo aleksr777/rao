@@ -25,7 +25,7 @@ it('shows the selected recipient as labeled data without input controls', () => 
       onSelectRecipient={vi.fn()}
     />,
   );
-  const group = within(screen.getByRole('group', { name: 'Реципиент' }));
+  const group = within(screen.getByRole('group', { name: 'Пациент' }));
   expect(group.getByText('Иванов Иван Иванович')).toBeTruthy();
   expect(group.getByText('Дата рождения').parentElement?.querySelector('dd')?.textContent).toBe(
     '02.01.1980',
@@ -39,10 +39,10 @@ it('shows the selected recipient as labeled data without input controls', () => 
   expect(group.queryByRole('textbox')).toBeNull();
   expect(group.queryByRole('radio')).toBeNull();
   expect(
-    screen.getByRole('group', { name: 'Реципиент' }).querySelector('input, textarea, select'),
+    screen.getByRole('group', { name: 'Пациент' }).querySelector('input, textarea, select'),
   ).toBeNull();
-  expect(group.getByRole('button', { name: 'Редактировать данные реципиента' })).toBeTruthy();
-  fireEvent.click(group.getByRole('button', { name: 'База данных реципиентов' }));
+  expect(group.getByRole('button', { name: 'Редактировать данные пациента' })).toBeTruthy();
+  fireEvent.click(group.getByRole('button', { name: 'База данных пациентов' }));
   expect(onOpenRecipients).toHaveBeenCalledOnce();
   expect(onChange).not.toHaveBeenCalled();
 });
@@ -57,9 +57,9 @@ it('shows selection actions without fields before choosing a recipient', () => {
       onSelectRecipient={vi.fn()}
     />,
   );
-  const group = within(screen.getByRole('group', { name: 'Реципиент' }));
-  expect(group.getByRole('status').textContent).toContain('Выберите реципиента');
-  expect(group.getByRole('button', { name: 'Новый реципиент' })).toBeTruthy();
+  const group = within(screen.getByRole('group', { name: 'Пациент' }));
+  expect(group.getByRole('status').textContent).toContain('Выберите пациента');
+  expect(group.getByRole('button', { name: 'Новый пациент' })).toBeTruthy();
   expect(group.queryByRole('textbox')).toBeNull();
   expect(group.queryByText('Дата рождения')).toBeNull();
 });
@@ -74,9 +74,9 @@ it('shows archived recipient values and archived age without editing controls', 
       onChange={vi.fn()}
     />,
   );
-  const group = within(screen.getByRole('group', { name: 'Реципиент' }));
+  const group = within(screen.getByRole('group', { name: 'Пациент' }));
   expect(group.getByText('40 лет')).toBeTruthy();
   expect(group.getByText('Иванов')).toBeTruthy();
-  expect(group.queryByRole('button', { name: 'Редактировать данные реципиента' })).toBeNull();
+  expect(group.queryByRole('button', { name: 'Редактировать данные пациента' })).toBeNull();
   expect(group.queryByRole('textbox')).toBeNull();
 });

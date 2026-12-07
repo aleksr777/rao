@@ -10,10 +10,15 @@
   grid-column: 1 / -1;
 }
 
+.topRow,
 .birthDateRow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 1.25rem;
+}
+
+.medicalRecordNumber > input {
+  width: min(100%, 9.1rem);
 }
 
 .ageField {
@@ -40,6 +45,7 @@
     grid-column: auto;
   }
 
+  .topRow,
   .birthDateRow {
     grid-template-columns: 1fr;
   }
