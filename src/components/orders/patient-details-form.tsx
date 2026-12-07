@@ -4,6 +4,7 @@ import ui from '../../styles/ui';
 import styles from './patient-details-form.module.css';
 import { formatStayDay } from './stay-day';
 import { AgeResult, CalculatedValue } from './calculated-value';
+import { WeightField } from './weight-field';
 
 export type PatientDetailsValues = {
   medicalRecordNumber: string;
@@ -88,15 +89,8 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           />
         </label>
         <AgeResult age={values.age} />
+        <WeightField value={values.weight} onChange={(value) => onChange('weight', value)} />
       </div>
-      <label>
-        Масса тела
-        <FormInput
-          name="weight"
-          value={values.weight}
-          onChange={(event) => onChange('weight', event.target.value)}
-        />
-      </label>
       <label className={styles.fullWidth}>
         Диагноз
         <FormTextarea

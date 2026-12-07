@@ -42,6 +42,7 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   expect(fields.children[2].querySelector('[name="fullName"]')).toBeTruthy();
   expect(fields.children[3].querySelector('[name="birthDate"]')).toBeTruthy();
   expect(fields.children[3].querySelector('output[aria-label="Возраст"]')).toBeTruthy();
+  expect(fields.children[3].querySelector('[name="weight"]')).toBeTruthy();
   expect(screen.queryByText('Возраст')).toBeNull();
   expect(dialog.querySelector('[name="stayDay"]')).toBeNull();
 
@@ -75,6 +76,12 @@ it('edits the name and calculates age from the birth date and chart date', () =>
     target: { value: '01.12.2026' },
   });
   expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('Возраст:36 лет');
+  fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="weight"]')!, {
+    target: { value: '70.5' },
+  });
+  expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
+    'Масса тела: 70,5 кг',
+  );
   expect(screen.getByRole('status', { name: 'Сутки пребывания' }).textContent).toBe(
     'Пребывает в реанимационном отделении:4-е сутки',
   );
@@ -89,5 +96,8 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   );
   expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
     '4-е сутки',
+  );
+  expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
+    'Масса тела: 70,5 кг',
   );
 });
