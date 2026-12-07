@@ -5,6 +5,8 @@ import styles from './patient-details-form.module.css';
 import { formatStayDay } from './stay-day';
 import { AgeResult, CalculatedValue } from './calculated-value';
 import { WeightField } from './weight-field';
+import { AllergiesField } from './allergies-field';
+import type { AllergyStatus } from './allergies';
 
 export type PatientDetailsValues = {
   medicalRecordNumber: string;
@@ -17,6 +19,7 @@ export type PatientDetailsValues = {
   age: string;
   weight: string;
   allergies: string;
+  allergiesStatus: AllergyStatus;
 };
 
 export type PatientDetailsField = Exclude<keyof PatientDetailsValues, 'age' | 'stayDay'>;
@@ -100,15 +103,12 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           onChange={(event) => onChange('diagnosis', event.target.value)}
         />
       </label>
-      <label className={styles.fullWidth}>
-        Аллергические реакции
-        <FormTextarea
-          name="allergies"
-          rows={2}
-          value={values.allergies}
-          onChange={(event) => onChange('allergies', event.target.value)}
-        />
-      </label>
+      <AllergiesField
+        status={values.allergiesStatus}
+        description={values.allergies}
+        onStatusChange={(status) => onChange('allergiesStatus', status)}
+        onDescriptionChange={(description) => onChange('allergies', description)}
+      />
     </div>
     <div className={styles.actions}>
       <ModalDismissButton className={ui.primaryButton}>Готово</ModalDismissButton>

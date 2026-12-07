@@ -3,6 +3,7 @@ import { formatDateInput } from '../form-input/temporal-value';
 import type { PatientDetailsValues } from './patient-details-form';
 import { formatStayDay } from './stay-day';
 import { formatWeight } from './weight';
+import { formatAllergies } from './allergies';
 
 const prescriptionRows = (label: string, count: number) =>
   Array.from({ length: count }, (_, i) => (i === 0 ? label : ''));
@@ -58,7 +59,9 @@ export const PrescriptionChart = ({ values }: { values?: PatientDetailsValues })
         <tr>
           <td data-cell-group="patientDetails">Возраст: {values?.age}</td>
           <td data-cell-group="patientDetails">Масса тела: {formatWeight(values?.weight)}</td>
-          <td data-cell-group="patientDetails">Аллергические реакции: {values?.allergies}</td>
+          <td data-cell-group="patientDetails">
+            Аллергические реакции: {formatAllergies(values?.allergiesStatus, values?.allergies)}
+          </td>
         </tr>
         <tr>
           <td
