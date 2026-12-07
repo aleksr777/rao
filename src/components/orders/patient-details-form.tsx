@@ -3,6 +3,7 @@ import { ModalDismissButton } from '../modal/modal';
 import ui from '../../styles/ui';
 import styles from './patient-details-form.module.css';
 import { formatStayDay } from './stay-day';
+import { CalculatedValue } from './calculated-value';
 
 export type PatientDetailsValues = {
   medicalRecordNumber: string;
@@ -57,12 +58,13 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
             onValueChange={(value) => onChange('date', value)}
           />
         </label>
-        <div className={styles.stayDayResult}>
-          <div className={ui.fieldLabel}>Пребывает в РАО, сутки</div>
-          <output className={styles.calculatedAge} aria-label="Сутки пребывания">
-            {formatStayDay(values.stayDay) || '—'}
-          </output>
-        </div>
+        <CalculatedValue label="Сутки пребывания">
+          {values.stayDay && (
+            <>
+              <strong>Пребывает в</strong> реанимационном отделении {formatStayDay(values.stayDay)}
+            </>
+          )}
+        </CalculatedValue>
       </div>
       <label className={styles.fullWidth}>
         Фамилия, имя, отчество (при наличии)
@@ -83,12 +85,7 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
             onValueChange={(value) => onChange('birthDate', value)}
           />
         </label>
-        <div className={styles.ageField}>
-          <div className={ui.fieldLabel}>Возраст</div>
-          <output className={styles.calculatedAge} aria-label="Возраст">
-            {values.age || '—'}
-          </output>
-        </div>
+        <CalculatedValue label="Возраст">{values.age}</CalculatedValue>
       </div>
       <label>
         Масса тела

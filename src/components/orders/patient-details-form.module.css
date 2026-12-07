@@ -27,18 +27,21 @@
   width: min(100%, 9.1rem);
 }
 
-.ageField,
-.stayDayResult {
+.calculatedResult {
+  display: flex;
+  align-items: flex-end;
   min-width: 0;
 }
 
-.calculatedAge {
+.calculatedValue {
   display: block;
   min-height: var(--control-height);
   padding: var(--control-padding-y) 0;
   color: var(--ui-text-strong);
   font-size: var(--ui-font-control);
+  font-weight: 700;
   line-height: var(--ui-line-height);
+  overflow-wrap: anywhere;
 }
 
 .actions {
