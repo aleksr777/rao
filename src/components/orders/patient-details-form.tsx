@@ -3,7 +3,7 @@ import { ModalDismissButton } from '../modal/modal';
 import ui from '../../styles/ui';
 import styles from './patient-details-form.module.css';
 import { formatStayDay } from './stay-day';
-import { CalculatedValue } from './calculated-value';
+import { AgeResult, CalculatedValue } from './calculated-value';
 
 export type PatientDetailsValues = {
   medicalRecordNumber: string;
@@ -87,7 +87,7 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
             onValueChange={(value) => onChange('birthDate', value)}
           />
         </label>
-        <CalculatedValue label="Возраст">{values.age}</CalculatedValue>
+        <AgeResult age={values.age} />
       </div>
       <label>
         Масса тела

@@ -8,3 +8,15 @@ export const CalculatedValue = ({ label, children }: PropsWithChildren<{ label: 
     </output>
   </div>
 );
+
+export const AgeResult = ({ age }: { age: string }) => (
+  <CalculatedValue label="Возраст">
+    {age && (
+      <>
+        Возраст:
+        <br />
+        {age}
+      </>
+    )}
+  </CalculatedValue>
+);

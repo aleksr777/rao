@@ -62,7 +62,8 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="date"]')!, {
     target: { value: '30.11.2026' },
   });
-  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('35 лет');
+  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('Возраст:35 лет');
+  expect(screen.getByRole('status', { name: 'Возраст' }).querySelector('br')).toBeTruthy();
   const stay = screen.getByRole('status', { name: 'Сутки пребывания' });
   expect(stay.textContent).toBe('Пребывает в реанимационном отделении:3-е сутки');
   expect(stay.querySelector('br')).toBeTruthy();
@@ -73,7 +74,7 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="date"]')!, {
     target: { value: '01.12.2026' },
   });
-  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('36 лет');
+  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('Возраст:36 лет');
   expect(screen.getByRole('status', { name: 'Сутки пребывания' }).textContent).toBe(
     'Пребывает в реанимационном отделении:4-е сутки',
   );
