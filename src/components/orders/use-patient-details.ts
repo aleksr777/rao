@@ -2,7 +2,7 @@ import type { CurrentRecipient } from '../../storage/repositories/current-recipi
 import { formatRecipientAge } from '../transfusion-protocol/recipient-demographics';
 import { isStringRecord, useSessionState } from '../workspace-session/use-session-state';
 import type { PatientDetailsField, PatientDetailsValues } from './patient-details-form';
-import { isValidStayDay } from './stay-day';
+import { calculateStayDay } from './stay-day';
 
 export const usePatientDetails = (recipient: CurrentRecipient | null) => {
   const [drafts, setDrafts] = useSessionState(
@@ -15,11 +15,12 @@ export const usePatientDetails = (recipient: CurrentRecipient | null) => {
 
   const values: PatientDetailsValues = {
     medicalRecordNumber: read('medicalRecordNumber', recipient?.profile.medicalRecordNumber),
+    admissionDate: read('admissionDate'),
     fullName: read('fullName', recipient?.fullName),
     birthDate: read('birthDate', recipient?.profile.recipientBirthDate),
     diagnosis: read('diagnosis', recipient?.profile.diagnosis),
     date: read('date'),
-    stayDay: isValidStayDay(read('stayDay')) ? read('stayDay') : '',
+    stayDay: calculateStayDay(read('admissionDate'), read('date')),
     age: formatRecipientAge(read('birthDate', recipient?.profile.recipientBirthDate), read('date')),
     weight: read('weight'),
     allergies: read('allergies'),

@@ -2,10 +2,11 @@ import { FormInput, FormTextarea } from '../form-input/form-input';
 import { ModalDismissButton } from '../modal/modal';
 import ui from '../../styles/ui';
 import styles from './patient-details-form.module.css';
-import { StayDayField } from './stay-day-field';
+import { formatStayDay } from './stay-day';
 
 export type PatientDetailsValues = {
   medicalRecordNumber: string;
+  admissionDate: string;
   fullName: string;
   birthDate: string;
   diagnosis: string;
@@ -16,7 +17,7 @@ export type PatientDetailsValues = {
   allergies: string;
 };
 
-export type PatientDetailsField = Exclude<keyof PatientDetailsValues, 'age'>;
+export type PatientDetailsField = Exclude<keyof PatientDetailsValues, 'age' | 'stayDay'>;
 
 type Props = {
   values: PatientDetailsValues;
@@ -36,7 +37,18 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           />
         </label>
         <label>
-          Дата
+          Дата поступления в реанимационное отделение
+          <FormInput
+            name="admissionDate"
+            type="date"
+            value={values.admissionDate}
+            onValueChange={(value) => onChange('admissionDate', value)}
+          />
+        </label>
+      </div>
+      <div className={`${styles.ordersDateRow} ${styles.fullWidth}`}>
+        <label>
+          Дата назначений
           <FormInput
             name="date"
             type="date"
@@ -45,7 +57,12 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
             onValueChange={(value) => onChange('date', value)}
           />
         </label>
-        <StayDayField value={values.stayDay} onChange={(value) => onChange('stayDay', value)} />
+        <div className={styles.stayDayResult}>
+          <div className={ui.fieldLabel}>Пребывает в РАО, сутки</div>
+          <output className={styles.calculatedAge} aria-label="Сутки пребывания">
+            {formatStayDay(values.stayDay) || '—'}
+          </output>
+        </div>
       </div>
       <label className={styles.fullWidth}>
         Фамилия, имя, отчество (при наличии)
