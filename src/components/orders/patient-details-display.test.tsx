@@ -63,9 +63,10 @@ it('edits the name and calculates age from the birth date and chart date', () =>
     target: { value: '30.11.2026' },
   });
   expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('35 лет');
-  expect(screen.getByRole('status', { name: 'Сутки пребывания' }).textContent).toBe(
-    'Пребывает в реанимационном отделении 3-е сутки',
-  );
+  const stay = screen.getByRole('status', { name: 'Сутки пребывания' });
+  expect(stay.textContent).toBe('Пребывает в реанимационном отделении:3-е сутки');
+  expect(stay.querySelector('br')).toBeTruthy();
+  expect(stay.querySelector('strong')).toBeNull();
   expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
     'Возраст: 35 лет',
   );
@@ -74,7 +75,7 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   });
   expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('36 лет');
   expect(screen.getByRole('status', { name: 'Сутки пребывания' }).textContent).toBe(
-    'Пребывает в реанимационном отделении 4-е сутки',
+    'Пребывает в реанимационном отделении:4-е сутки',
   );
   expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
     '4-е сутки',

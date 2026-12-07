@@ -61,7 +61,9 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
         <CalculatedValue label="Сутки пребывания">
           {values.stayDay && (
             <>
-              <strong>Пребывает в</strong> реанимационном отделении {formatStayDay(values.stayDay)}
+              Пребывает в реанимационном отделении:
+              <br />
+              {formatStayDay(values.stayDay)}
             </>
           )}
         </CalculatedValue>
