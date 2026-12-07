@@ -1,7 +1,7 @@
 import type { CurrentRecipient } from '../../storage/repositories/current-recipient';
 import { formatRecipientAge } from '../transfusion-protocol/recipient-demographics';
 import { isStringRecord, useSessionState } from '../workspace-session/use-session-state';
-import type { PatientDetailsValues } from './patient-details-form';
+import type { PatientDetailsField, PatientDetailsValues } from './patient-details-form';
 
 export const usePatientDetails = (recipient: CurrentRecipient | null) => {
   const [drafts, setDrafts] = useSessionState(
@@ -10,21 +10,21 @@ export const usePatientDetails = (recipient: CurrentRecipient | null) => {
     isStringRecord,
   );
   const key = String(recipient?.id ?? 'unselected');
-  const read = (field: keyof PatientDetailsValues, fallback = '') =>
-    drafts[`${key}:${field}`] ?? fallback;
+  const read = (field: PatientDetailsField, fallback = '') => drafts[`${key}:${field}`] ?? fallback;
 
   const values: PatientDetailsValues = {
     medicalRecordNumber: read('medicalRecordNumber', recipient?.profile.medicalRecordNumber),
     fullName: read('fullName', recipient?.fullName),
+    birthDate: read('birthDate', recipient?.profile.recipientBirthDate),
     diagnosis: read('diagnosis', recipient?.profile.diagnosis),
     date: read('date'),
     stayDay: read('stayDay'),
-    age: read('age', formatRecipientAge(recipient?.profile.recipientBirthDate, read('date'))),
+    age: formatRecipientAge(read('birthDate', recipient?.profile.recipientBirthDate), read('date')),
     weight: read('weight'),
     allergies: read('allergies'),
   };
 
-  const change = (field: keyof PatientDetailsValues, value: string) =>
+  const change = (field: PatientDetailsField, value: string) =>
     setDrafts((previous) => ({ ...previous, [`${key}:${field}`]: value }));
 
   return { values, change };

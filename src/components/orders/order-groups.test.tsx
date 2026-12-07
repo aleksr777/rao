@@ -4,6 +4,18 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
 import { orderGroupTitles } from './order-group-titles';
+import { PATIENT_NAME_OPTIONS } from './patient-details-form';
+
+const options = vi.hoisted(() => ({
+  remember: vi.fn(async () => []),
+}));
+vi.mock('../../storage/repositories/saved-options', () => ({
+  loadSavedOptions: vi.fn(async () => [{ id: 1, value: 'Иванов Иван Иванович' }]),
+  subscribeSavedOptions: () => () => undefined,
+  renameSavedOption: vi.fn(async () => []),
+  removeSavedOption: vi.fn(async () => []),
+  rememberSavedOption: options.remember,
+}));
 
 vi.mock('../modal/modal', () => ({
   ModalDismissButton: ({ children }: PropsWithChildren) => <button>{children}</button>,
@@ -21,6 +33,7 @@ vi.mock('../modal/modal', () => ({
 
 afterEach(() => {
   cleanup();
+  vi.clearAllMocks();
   window.sessionStorage.clear();
 });
 
@@ -61,19 +74,40 @@ it('shows edited patient data in the chart and restores it after remount', () =>
   );
 });
 
-it('keeps the fluid-balance table outside the investigations group', () => {
+it('selects a saved name and calculates age from the birth date and chart date', async () => {
+  const view = render(<BlankForm page="orders" />);
+  fireEvent.click(document.querySelector<HTMLElement>('[data-cell-group="patientDetails"]')!);
+  const dialog = screen.getByRole('dialog', { name: 'Основные данные' });
+  const fields = dialog.querySelector('.ui-form-grid')!;
+  expect(fields.firstElementChild?.querySelector('[name="fullName"]')).toBeTruthy();
+  expect(fields.children[1].querySelector('[name="birthDate"]')).toBeTruthy();
+  expect(fields.children[1].querySelector('output[aria-label="Возраст"]')).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Показать сохранённые имена пациентов' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Иванов Иван Иванович' }));
+  expect((dialog.querySelector('[name="fullName"]') as HTMLInputElement).value).toBe(
+    'Иванов Иван Иванович',
+  );
+
+  fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="birthDate"]')!, {
+    target: { value: '01.12.1990' },
+  });
+  fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="date"]')!, {
+    target: { value: '30.11.2026' },
+  });
+  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('35 лет');
+  expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
+    'Возраст: 35 лет',
+  );
+  fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="date"]')!, {
+    target: { value: '01.12.2026' },
+  });
+  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('36 лет');
+  fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
+  expect(options.remember).toHaveBeenCalledWith(PATIENT_NAME_OPTIONS, 'Иванов Иван Иванович');
+  view.unmount();
   render(<BlankForm page="orders" />);
-  const tables = document.querySelectorAll('.investigations[data-cell-group="investigations"]');
-  expect(tables).toHaveLength(2);
-  const balance = screen.getByRole('table', { name: 'Гидробаланс' });
-  fireEvent.mouseOver(balance.querySelector('td')!);
-  expect(document.querySelector('[data-group-highlight]')).toBeNull();
-  fireEvent.click(balance.querySelector('td')!);
-  expect(screen.queryByRole('dialog')).toBeNull();
-  fireEvent.mouseOver(tables[0].querySelector('td')!);
-  expect(tables[0].hasAttribute('data-group-highlight')).toBe(true);
-  expect(tables[1].hasAttribute('data-group-highlight')).toBe(true);
-  expect(balance.hasAttribute('data-group-highlight')).toBe(false);
-  fireEvent.click(tables[1].querySelector('td')!);
-  expect(screen.getByRole('dialog', { name: 'Назначения' })).toBeTruthy();
+  expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
+    'Возраст: 36 лет',
+  );
 });

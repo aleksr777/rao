@@ -1,11 +1,15 @@
 import { FormInput, FormTextarea } from '../form-input/form-input';
 import { ModalDismissButton } from '../modal/modal';
+import { SavedOptionsField } from '../transfusion-protocol/saved-options-field';
 import ui from '../../styles/ui';
 import styles from './patient-details-form.module.css';
+
+export const PATIENT_NAME_OPTIONS = 'rao:orders:patient-names';
 
 export type PatientDetailsValues = {
   medicalRecordNumber: string;
   fullName: string;
+  birthDate: string;
   diagnosis: string;
   date: string;
   stayDay: string;
@@ -14,37 +18,51 @@ export type PatientDetailsValues = {
   allergies: string;
 };
 
+export type PatientDetailsField = Exclude<keyof PatientDetailsValues, 'age'>;
+
 type Props = {
   values: PatientDetailsValues;
-  onChange: (field: keyof PatientDetailsValues, value: string) => void;
+  onChange: (field: PatientDetailsField, value: string) => void;
 };
 
 export const PatientDetailsForm = ({ values, onChange }: Props) => (
   <div className={styles.form}>
     <div className={ui.formGrid}>
+      <div className={styles.fullWidth}>
+        <div className={ui.fieldLabel}>Фамилия, имя, отчество (при наличии)</div>
+        <SavedOptionsField
+          name="fullName"
+          label="Фамилия, имя, отчество (при наличии)"
+          category={PATIENT_NAME_OPTIONS}
+          toggleLabel="Показать сохранённые имена пациентов"
+          value={values.fullName}
+          onChange={(value) => onChange('fullName', value)}
+        />
+      </div>
+      <div className={`${styles.birthDateRow} ${styles.fullWidth}`}>
+        <label>
+          Дата рождения
+          <FormInput
+            name="birthDate"
+            type="date"
+            showToday={false}
+            value={values.birthDate}
+            onValueChange={(value) => onChange('birthDate', value)}
+          />
+        </label>
+        <div className={styles.ageField}>
+          <div className={ui.fieldLabel}>Возраст</div>
+          <output className={styles.calculatedAge} aria-label="Возраст">
+            {values.age || '—'}
+          </output>
+        </div>
+      </div>
       <label>
         № медицинской карты
         <FormInput
           name="medicalRecordNumber"
           value={values.medicalRecordNumber}
           onChange={(event) => onChange('medicalRecordNumber', event.target.value)}
-        />
-      </label>
-      <label>
-        Фамилия, имя, отчество (при наличии)
-        <FormInput
-          name="fullName"
-          value={values.fullName}
-          onChange={(event) => onChange('fullName', event.target.value)}
-        />
-      </label>
-      <label className={styles.fullWidth}>
-        Диагноз
-        <FormTextarea
-          name="diagnosis"
-          rows={3}
-          value={values.diagnosis}
-          onChange={(event) => onChange('diagnosis', event.target.value)}
         />
       </label>
       <label>
@@ -67,19 +85,20 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
         />
       </label>
       <label>
-        Возраст
-        <FormInput
-          name="age"
-          value={values.age}
-          onChange={(event) => onChange('age', event.target.value)}
-        />
-      </label>
-      <label>
         Масса тела
         <FormInput
           name="weight"
           value={values.weight}
           onChange={(event) => onChange('weight', event.target.value)}
+        />
+      </label>
+      <label className={styles.fullWidth}>
+        Диагноз
+        <FormTextarea
+          name="diagnosis"
+          rows={3}
+          value={values.diagnosis}
+          onChange={(event) => onChange('diagnosis', event.target.value)}
         />
       </label>
       <label className={styles.fullWidth}>

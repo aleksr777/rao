@@ -1,9 +1,32 @@
+.modal {
+  --modal-width: 48rem;
+}
+
 .form {
   min-width: 0;
 }
 
 .fullWidth {
   grid-column: 1 / -1;
+}
+
+.birthDateRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.ageField {
+  min-width: 0;
+}
+
+.calculatedAge {
+  display: block;
+  min-height: var(--control-height);
+  padding: var(--control-padding-y) 0;
+  color: var(--ui-text-strong);
+  font-size: var(--ui-font-control);
+  line-height: var(--ui-line-height);
 }
 
 .actions {
@@ -15,5 +38,9 @@
 @media (width <= 680px) {
   .fullWidth {
     grid-column: auto;
+  }
+
+  .birthDateRow {
+    grid-template-columns: 1fr;
   }
 }
