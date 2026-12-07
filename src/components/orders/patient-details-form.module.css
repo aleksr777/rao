@@ -13,11 +13,23 @@
 .topRow,
 .birthDateRow {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 1.25rem;
 }
 
-.medicalRecordNumber > input {
+.topRow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.topRow > label {
+  justify-content: flex-end;
+}
+
+.birthDateRow {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.medicalRecordNumber > input,
+.stayDay > input {
   width: min(100%, 9.1rem);
 }
 

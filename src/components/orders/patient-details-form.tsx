@@ -1,10 +1,8 @@
 import { FormInput, FormTextarea } from '../form-input/form-input';
 import { ModalDismissButton } from '../modal/modal';
-import { SavedOptionsField } from '../transfusion-protocol/saved-options-field';
 import ui from '../../styles/ui';
 import styles from './patient-details-form.module.css';
-
-export const PATIENT_NAME_OPTIONS = 'rao:orders:patient-names';
+import { isValidStayDay } from './stay-day';
 
 export type PatientDetailsValues = {
   medicalRecordNumber: string;
@@ -37,6 +35,20 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
             onChange={(event) => onChange('medicalRecordNumber', event.target.value)}
           />
         </label>
+        <label className={styles.stayDay}>
+          Пребывает в РАО, сутки
+          <FormInput
+            name="stayDay"
+            inputMode="numeric"
+            pattern="[1-9][0-9]{0,3}"
+            maxLength={4}
+            value={values.stayDay}
+            onChange={(event) => {
+              const next = event.target.value;
+              if (next === '' || isValidStayDay(next)) onChange('stayDay', next);
+            }}
+          />
+        </label>
         <label>
           Текущая дата
           <FormInput
@@ -48,17 +60,14 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           />
         </label>
       </div>
-      <div className={styles.fullWidth}>
-        <div className={ui.fieldLabel}>Фамилия, имя, отчество (при наличии)</div>
-        <SavedOptionsField
+      <label className={styles.fullWidth}>
+        Фамилия, имя, отчество (при наличии)
+        <FormInput
           name="fullName"
-          label="Фамилия, имя, отчество (при наличии)"
-          category={PATIENT_NAME_OPTIONS}
-          toggleLabel="Показать сохранённые имена пациентов"
           value={values.fullName}
-          onChange={(value) => onChange('fullName', value)}
+          onChange={(event) => onChange('fullName', event.target.value)}
         />
-      </div>
+      </label>
       <div className={`${styles.birthDateRow} ${styles.fullWidth}`}>
         <label>
           Дата рождения
@@ -77,15 +86,6 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           </output>
         </div>
       </div>
-      <label>
-        Пребывает в РАО, сутки
-        <FormInput
-          name="stayDay"
-          inputMode="numeric"
-          value={values.stayDay}
-          onChange={(event) => onChange('stayDay', event.target.value)}
-        />
-      </label>
       <label>
         Масса тела
         <FormInput
