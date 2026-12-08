@@ -15,7 +15,6 @@
 }
 
 .dot:nth-child(2) {
-  background: var(--ui-danger);
   animation-delay: 150ms;
 }
 
