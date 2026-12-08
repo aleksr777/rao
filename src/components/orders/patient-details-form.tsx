@@ -1,5 +1,4 @@
 import { FormInput, FormTextarea } from '../form-input/form-input';
-import { ModalDismissButton } from '../modal/modal';
 import ui from '../../styles/ui';
 import styles from './patient-details-form.module.css';
 import { formatStayDay } from './stay-day';
@@ -109,9 +108,6 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
         onStatusChange={(status) => onChange('allergiesStatus', status)}
         onDescriptionChange={(description) => onChange('allergies', description)}
       />
-    </div>
-    <div className={styles.actions}>
-      <ModalDismissButton className={ui.primaryButton}>Готово</ModalDismissButton>
     </div>
   </div>
 );

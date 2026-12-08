@@ -61,12 +61,6 @@
   overflow-wrap: anywhere;
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 1.25rem;
-}
-
 @media (width <= 680px) {
   .fullWidth {
     grid-column: auto;

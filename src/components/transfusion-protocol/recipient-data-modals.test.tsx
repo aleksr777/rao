@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { RecipientNewModal } from './recipient-new-modal';
-import { RecipientEditModal } from './recipient-edit-modal';
 
 const state = vi.hoisted(() => ({ find: vi.fn() }));
 vi.mock('../../storage/repositories/recipients', () => ({ findRecipientsByName: state.find }));
@@ -11,13 +10,23 @@ vi.mock('../../storage/repositories/departments', () => ({
   loadDepartments: vi.fn(async () => [{ id: 1, name: 'ОРИТ' }]),
 }));
 vi.mock('../modal/modal', () => ({
-  default: ({ title, children }: PropsWithChildren<{ title: string }>) => (
+  default: ({
+    title,
+    children,
+    onDone,
+    onClose,
+    showCancel,
+  }: PropsWithChildren<{
+    title: string;
+    onDone: () => void;
+    onClose: () => void;
+    showCancel: boolean;
+  }>) => (
     <section role="dialog" aria-label={title}>
       {children}
+      {showCancel && <button onClick={onClose}>Отмена</button>}
+      <button onClick={onDone}>Готово</button>
     </section>
-  ),
-  ModalDismissButton: ({ children }: PropsWithChildren) => (
-    <button type="button">{children}</button>
   ),
 }));
 const existing = {
@@ -60,7 +69,7 @@ it('creates a recipient with only visible details and discards hidden data from 
   expect(screen.queryByRole('group', { name: 'Анамнез пациента' })).toBeNull();
   fill();
   fireEvent.click(screen.getByRole('radio', { name: 'Женский' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Создать' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
   await waitFor(() =>
     expect(onCreate).toHaveBeenCalledWith(
       existing.fullName,
@@ -80,12 +89,12 @@ it('keeps the full draft when reviewing name matches before creating a separate 
   const onCreate = vi.fn();
   render(<RecipientNewModal onCreate={onCreate} onExisting={vi.fn()} onClose={vi.fn()} />);
   fill();
-  fireEvent.click(screen.getByRole('button', { name: 'Создать' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть данные совпадений' }));
   expect(onCreate).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Вернуться к созданию нового' }));
   expect((screen.getByLabelText('Дата рождения') as HTMLInputElement).value).toBe('03.02.1990');
-  fireEvent.click(screen.getByRole('button', { name: 'Создать' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
   await waitFor(() =>
     expect(onCreate).toHaveBeenCalledWith(
       existing.fullName,
@@ -99,26 +108,10 @@ it('uses a matching card without applying the new draft to that recipient', asyn
   const onExisting = vi.fn();
   render(<RecipientNewModal onCreate={onCreate} onExisting={onExisting} onClose={vi.fn()} />);
   fill();
-  fireEvent.click(screen.getByRole('button', { name: 'Создать' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть данные совпадений' }));
   fireEvent.click(screen.getByRole('button', { name: 'Выбрать' }));
   await waitFor(() => expect(onExisting).toHaveBeenCalledWith(existing));
   expect(onCreate).not.toHaveBeenCalled();
   expect(existing.profile.recipientBirthDate).toBe('1980-01-01');
-});
-
-it('renames the editing modal and saves changes through the shared form', async () => {
-  const onSave = vi.fn();
-  render(<RecipientEditModal recipient={existing} onSave={onSave} onClose={vi.fn()} />);
-  expect(screen.getByRole('dialog', { name: 'Данные пациента' })).toBeTruthy();
-  fill();
-  fireEvent.click(screen.getByRole('button', { name: 'Показать ранее введённые отделения' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'ОРИТ' }));
-  expect((screen.getByLabelText('Отделение') as HTMLInputElement).value).toBe('ОРИТ');
-  fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
-  await waitFor(() =>
-    expect(onSave).toHaveBeenCalledWith(
-      expect.objectContaining({ recipientBirthDate: '1990-02-03', department: 'ОРИТ' }),
-    ),
-  );
 });

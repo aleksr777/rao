@@ -16,21 +16,6 @@
   font-size: var(--ui-font-small);
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.65rem;
-  margin-top: 1.25rem;
-}
-
-.primary {
-  composes: ui-button ui-primary-button from global;
-}
-
-.secondary {
-  composes: ui-button ui-secondary-button from global;
-}
-
 @media (max-width: 680px) {
   .grid {
     grid-template-columns: 1fr;

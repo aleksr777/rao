@@ -1,6 +1,5 @@
 import type { PropsWithChildren } from 'react';
 import { AnimatedMessage } from '../animated-reveal/animated-message';
-import { ModalDismissButton } from '../modal/modal';
 import { PatientDetailsFields } from './patient-details-fields';
 import { RecipientExaminationSection, RecipientHistorySection } from './recipient-input-sections';
 import type { ProtocolValues } from './protocol-types';
@@ -12,8 +11,6 @@ type Props = PropsWithChildren<{
   onSubmit: () => void;
   busy: boolean;
   error: string;
-  submitLabel: string;
-  pendingLabel: string;
   showClinicalSections?: boolean;
 }>;
 
@@ -23,8 +20,6 @@ export const RecipientDataForm = ({
   onSubmit,
   busy,
   error,
-  submitLabel,
-  pendingLabel,
   showClinicalSections = true,
   children,
 }: Props) => {
@@ -32,6 +27,7 @@ export const RecipientDataForm = ({
     <form
       noValidate
       autoComplete="off"
+      aria-busy={busy}
       onSubmit={(event) => {
         event.preventDefault();
         if (!busy) onSubmit();
@@ -52,14 +48,7 @@ export const RecipientDataForm = ({
       </fieldset>
       {children}
       <AnimatedMessage message={error} className={styles.error} role="alert" />
-      <div className={styles.actions}>
-        <ModalDismissButton className={styles.secondary} disabled={busy}>
-          Отмена
-        </ModalDismissButton>
-        <button type="submit" className={styles.primary} disabled={busy}>
-          {busy ? pendingLabel : submitLabel}
-        </button>
-      </div>
+      <button type="submit" hidden disabled={busy} aria-hidden="true" />
     </form>
   );
 };

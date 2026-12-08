@@ -1,7 +1,7 @@
 import { AnimatedMessage } from '../animated-reveal/animated-message';
 import { useState } from 'react';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
-import Modal, { ModalDismissButton } from '../modal/modal';
+import Modal from '../modal/modal';
 import styles from './recipient-delete-modal.module.css';
 
 type Props = {
@@ -28,23 +28,23 @@ export const RecipientDeleteModal = ({ recipient, onClose, onDelete }: Props) =>
   };
 
   return (
-    <Modal title="Удалить пациента?" onClose={onClose} className={styles.modal}>
+    <Modal
+      title="Удалить пациента?"
+      onClose={onClose}
+      className={styles.modal}
+      dismissible={!deleting}
+      showCancel
+      footerAction={
+        <button type="button" className={styles.danger} onClick={() => void remove()}>
+          Удалить
+        </button>
+      }
+    >
       <div className={styles.text}>
         Будут удалены данные <strong>{recipient.fullName}</strong>.
       </div>
       <div className={styles.warning}>Отменить это действие после удаления будет нельзя.</div>
       <AnimatedMessage message={error} className={styles.error} role="alert" />
-      <div className={styles.actions}>
-        <ModalDismissButton className={styles.secondary}>Отмена</ModalDismissButton>
-        <button
-          type="button"
-          className={styles.danger}
-          disabled={deleting}
-          onClick={() => void remove()}
-        >
-          {deleting ? 'Удаление...' : 'Удалить'}
-        </button>
-      </div>
     </Modal>
   );
 };

@@ -43,15 +43,20 @@ export const RecipientEditModal = ({ recipient, onClose, onSave }: Props) => {
   };
 
   return (
-    <Modal title="Данные пациента" onClose={close} className={styles.modal} dismissible={!saving}>
+    <Modal
+      title="Данные пациента"
+      onClose={close}
+      onDone={() => void save()}
+      showCancel
+      className={styles.modal}
+      dismissible={!saving}
+    >
       <RecipientDataForm
         values={values}
         onChange={changeValues}
         onSubmit={() => void save()}
         busy={saving}
         error={error}
-        submitLabel="Сохранить"
-        pendingLabel="Сохранение..."
       />
     </Modal>
   );

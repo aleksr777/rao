@@ -87,9 +87,10 @@ export const RecipientNewModal = ({
       setChecking(false);
     }
   };
+  const modalActions = { onClose: close, onDone: viewing ? close : create, showCancel: true };
 
   return (
-    <Modal title="Новый пациент" onClose={close} className={styles.modal} dismissible={!checking}>
+    <Modal title="Новый пациент" className={styles.modal} dismissible={!checking} {...modalActions}>
       {viewing && matches?.length ? (
         <>
           <RecipientMatchList
@@ -108,8 +109,6 @@ export const RecipientNewModal = ({
           onSubmit={() => void create()}
           busy={checking}
           error={error}
-          submitLabel="Создать"
-          pendingLabel="Создание..."
           showClinicalSections={false}
         >
           <RecipientDuplicateNotice

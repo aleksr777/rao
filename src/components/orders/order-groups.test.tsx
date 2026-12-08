@@ -6,7 +6,6 @@ import { BlankForm } from '../blank-form';
 import { orderGroupTitles } from './order-group-titles';
 
 vi.mock('../modal/modal', () => ({
-  ModalDismissButton: ({ children }: PropsWithChildren) => <button>{children}</button>,
   default: ({
     title,
     onClose,

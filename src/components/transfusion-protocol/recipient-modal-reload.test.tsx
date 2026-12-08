@@ -11,7 +11,6 @@ vi.mock('../modal/modal', () => ({
       <button onClick={onClose}>Закрыть окно</button>
     </section>
   ),
-  ModalDismissButton: ({ children }: { children: ReactNode }) => <button>{children}</button>,
 }));
 beforeEach(() => window.sessionStorage.clear());
 afterEach(cleanup);

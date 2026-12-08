@@ -5,7 +5,6 @@ import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
 
 vi.mock('../modal/modal', () => ({
-  ModalDismissButton: ({ children }: PropsWithChildren) => <button>{children}</button>,
   default: ({
     title,
     onClose,
