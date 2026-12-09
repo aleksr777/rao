@@ -1,0 +1,16 @@
+.hours {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.hours button {
+  padding-inline: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+  .hours {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

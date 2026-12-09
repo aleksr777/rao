@@ -1,8 +1,11 @@
 import { layouts } from './form-layouts';
 import { GroupedPaper } from './grouped-paper/grouped-paper';
-import { isOrderGroup, orderGroupTitles } from './orders/order-group-titles';
+import { isOrderGroup } from './orders/order-group-titles';
 import { OrderGroupModal } from './orders/order-group-modal';
 import { PrescriptionChart } from './orders/prescription-chart';
+import { PrescriptionModal } from './orders/prescription-modal';
+import { getPrescriptionRow } from './orders/prescription-model';
+import { usePrescriptions } from './orders/use-prescriptions';
 import { usePatientDetails } from './orders/use-patient-details';
 import { useState } from 'react';
 import {
@@ -19,13 +22,19 @@ import { isBoolean, useSessionState } from './workspace-session/use-session-stat
 export const BlankForm = ({ page }: { page: AppPage }) => {
   const { title, pages, orientation } = layouts[page];
   const { printPageNumber, printPage } = usePagePrint(orientation);
-  const [activeGroup, setActiveGroup] = useSessionState<keyof typeof orderGroupTitles | null>(
+  const [activeGroup, setActiveGroup] = useSessionState<string | null>(
     `rao:ui:${page}:active-group`,
     null,
-    (value): value is keyof typeof orderGroupTitles | null => value === null || isOrderGroup(value),
+    (value): value is string | null =>
+      value === null || isOrderGroup(value) || getPrescriptionRow(value) !== null,
   );
   const [recipient, setRecipient] = useState(readCurrentRecipient);
   const { values: patientDetails, change: changePatientDetails } = usePatientDetails(recipient);
+  const { values: prescriptions, change: changePrescription } = usePrescriptions(
+    recipient,
+    patientDetails.date,
+  );
+  const activePrescription = getPrescriptionRow(activeGroup);
   const [registryOpen, setRegistryOpen] = useSessionState(
     `rao:ui:${page}:registry`,
     false,
@@ -55,7 +64,8 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
         printPageNumber={printPageNumber}
         orientation={orientation}
         onOpenGroup={(group) => {
-          if (page === 'orders' && isOrderGroup(group)) setActiveGroup(group);
+          if (page === 'orders' && (isOrderGroup(group) || getPrescriptionRow(group) !== null))
+            setActiveGroup(group);
         }}
       >
         {pages.map((content, index) => (
@@ -68,21 +78,29 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
             className={page === 'orders' ? 'orders-paper' : undefined}
           >
             {page === 'orders' && index === 0 ? (
-              <PrescriptionChart values={patientDetails} />
+              <PrescriptionChart values={patientDetails} prescriptions={prescriptions} />
             ) : (
               content
             )}
           </section>
         ))}
       </GroupedPaper>
-      {activeGroup && (
+      {page === 'orders' && activePrescription !== null ? (
+        <PrescriptionModal
+          key={activePrescription}
+          row={activePrescription}
+          value={prescriptions[activePrescription]}
+          onChange={(patch) => changePrescription(activePrescription, patch)}
+          onClose={() => setActiveGroup(null)}
+        />
+      ) : isOrderGroup(activeGroup) ? (
         <OrderGroupModal
           group={activeGroup}
           values={patientDetails}
           onChange={changePatientDetails}
           onClose={() => setActiveGroup(null)}
         />
-      )}
+      ) : null}
       {registryOpen && (
         <RecipientDatabaseModal
           initialRecipientId={recipient?.id}

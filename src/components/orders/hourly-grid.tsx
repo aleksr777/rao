@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
+import { hours } from './prescription-model';
 import './orders.css';
 
-const hours = Array.from({ length: 24 }, (_, i) => String(((i + 7) % 24) + 1).padStart(2, '0'));
-
-export type HourlyGroup = { rows: ReactNode[]; dashed?: boolean };
+export type HourlyGroup = {
+  rows: ReactNode[];
+  dashed?: boolean;
+  rowGroupIds?: string[];
+  rowHours?: string[][];
+};
 
 type Props = {
   title: string;
@@ -21,7 +25,7 @@ export const HourlyGrid = ({ title, groups, monitoring, groupIds }: Props) => (
       <col className="row-label" />
       <col span={24} />
     </colgroup>
-    <thead data-cell-group={groupIds?.[0]}>
+    <thead data-cell-group={groups[0]?.rowGroupIds ? undefined : groupIds?.[0]}>
       <tr>
         <th scope="col">Время:</th>
         {hours.map((hour) => (
@@ -31,28 +35,38 @@ export const HourlyGrid = ({ title, groups, monitoring, groupIds }: Props) => (
         ))}
       </tr>
     </thead>
-    {groups.map(({ rows, dashed }, group) => (
+    {groups.map(({ rows, dashed, rowGroupIds, rowHours }, group) => (
       <tbody
         key={group}
         className={dashed ? 'dashed' : undefined}
-        data-cell-group={groupIds?.[group]}
+        data-cell-group={rowGroupIds ? undefined : groupIds?.[group]}
       >
         {rows.map((label, index) => (
-          <tr key={index}>
+          <tr key={index} data-cell-group={rowGroupIds?.[index]}>
             <th
               scope="row"
-              tabIndex={groupIds?.[group] && index === 0 ? 0 : undefined}
-              role={groupIds?.[group] && index === 0 ? 'button' : undefined}
+              tabIndex={rowGroupIds?.[index] || (groupIds?.[group] && index === 0) ? 0 : undefined}
+              role={
+                rowGroupIds?.[index] || (groupIds?.[group] && index === 0) ? 'button' : undefined
+              }
               aria-label={
-                groupIds?.[group] && index === 0
-                  ? ['Основные назначения', 'Назначения через дозатор', 'Назначение инфузии'][group]
-                  : undefined
+                rowGroupIds?.[index]
+                  ? `Основные назначения: строка ${index + 1}`
+                  : groupIds?.[group] && index === 0
+                    ? ['Основные назначения', 'Назначения через дозатор', 'Назначение инфузии'][group]
+                    : undefined
               }
             >
               {label}
             </th>
             {hours.map((hour) => (
-              <td key={hour} />
+              <td key={hour}>
+                {rowHours?.[index]?.includes(hour) && (
+                  <span className="prescription-time-mark" aria-label="Запланировано">
+                    ×
+                  </span>
+                )}
+              </td>
             ))}
           </tr>
         ))}

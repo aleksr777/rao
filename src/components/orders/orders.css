@@ -239,3 +239,9 @@
 .controlled-medications td {
   height: 7.7mm;
 }
+
+.prescription-time-mark {
+  display: block;
+  text-align: center;
+  font-weight: bold;
+}

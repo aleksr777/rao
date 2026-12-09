@@ -1,0 +1,100 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import type { PropsWithChildren } from 'react';
+import { BlankForm } from '../blank-form';
+import { administrationRoutes, hours, prescriptionGroupId } from './prescription-model';
+
+vi.mock('../modal/modal', () => ({
+  default: ({
+    title,
+    onClose,
+    children,
+  }: PropsWithChildren<{ title: string; onClose: () => void }>) => (
+    <div role="dialog" aria-label={title}>
+      <button onClick={onClose}>Закрыть</button>
+      {children}
+    </div>
+  ),
+}));
+
+vi.mock('../../storage/repositories/saved-options', () => ({
+  loadSavedOptions: vi.fn(async () => []),
+  subscribeSavedOptions: () => () => undefined,
+}));
+
+afterEach(() => {
+  cleanup();
+  window.sessionStorage.clear();
+});
+
+const row = (index: number) =>
+  document.querySelector<HTMLTableRowElement>(`[data-cell-group="${prescriptionGroupId(index)}"]`)!;
+const close = () => fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
+const open = async (index: number) => {
+  await act(async () => {
+    fireEvent.click(row(index).cells[3]);
+  });
+  return screen.getByRole('dialog', { name: `Основные назначения: строка ${index + 1}` });
+};
+
+it('highlights only the hovered prescription row and opens every row independently', async () => {
+  render(<BlankForm page="orders" />);
+  fireEvent.mouseOver(row(4).cells[8]);
+  expect([...document.querySelectorAll('[data-group-highlight]')]).toEqual([row(4)]);
+  fireEvent.mouseOver(row(5).cells[1]);
+  expect([...document.querySelectorAll('[data-group-highlight]')]).toEqual([row(5)]);
+  for (let index = 0; index < 18; index++) {
+    expect(await open(index)).toBeTruthy();
+    close();
+  }
+});
+
+it('keeps medication, route and planned hours independent and restores them on remount', async () => {
+  const view = render(<BlankForm page="orders" />);
+  const dialog = within(await open(0));
+  const medication = dialog.getByRole('textbox', { name: 'Название препарата' });
+  const route = dialog.getByRole('textbox', { name: 'Способ введения' }) as HTMLInputElement;
+  fireEvent.change(medication, { target: { value: 'Препарат А' } });
+  const toggle = dialog.getByRole('button', {
+    name: 'Показать сохранённые варианты: Способ введения',
+  });
+  fireEvent.click(toggle);
+  for (const option of administrationRoutes) {
+    expect(dialog.getByRole('button', { name: option })).toBeTruthy();
+  }
+  fireEvent.click(dialog.getByRole('button', { name: administrationRoutes[0] }));
+  expect(route.value).toBe(administrationRoutes[0]);
+  expect(route.readOnly).toBe(true);
+  fireEvent.click(toggle);
+  fireEvent.click(
+    dialog.getByRole('button', { name: 'Свой вариант — очистить поле: Способ введения' }),
+  );
+  expect(route.readOnly).toBe(false);
+  fireEvent.change(route, { target: { value: 'через зонд' } });
+  const times = within(dialog.getByRole('group', { name: 'Время введения' }));
+  expect(times.getAllByRole('button').map((button) => button.textContent)).toEqual(
+    hours.map((hour) => hour + ':00'),
+  );
+  fireEvent.click(times.getByRole('button', { name: '08:00' }));
+  fireEvent.click(times.getByRole('button', { name: '07:00' }));
+  fireEvent.click(times.getByRole('button', { name: '08:00' }));
+  expect(times.getByRole('button', { name: '08:00' }).getAttribute('aria-pressed')).toBe('false');
+  close();
+  expect(row(0).cells[0].textContent).toContain('Препарат А через зонд');
+  expect(row(0).cells[24].textContent).toBe('×');
+  expect(row(0).cells[1].textContent).toBe('');
+  const other = within(await open(1));
+  expect(
+    (other.getByRole('textbox', { name: 'Название препарата' }) as HTMLInputElement).value,
+  ).toBe('');
+  expect(other.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('false');
+  close();
+  view.unmount();
+  render(<BlankForm page="orders" />);
+  const restored = within(await open(0));
+  expect(
+    (restored.getByRole('textbox', { name: 'Способ введения' }) as HTMLInputElement).value,
+  ).toBe('через зонд');
+  expect(restored.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('true');
+});
