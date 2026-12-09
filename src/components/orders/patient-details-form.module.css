@@ -18,6 +18,10 @@
   gap: 1rem 1.25rem;
 }
 
+.topRow {
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+}
+
 .birthDateRow {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
