@@ -1,5 +1,5 @@
 .modal {
-  --modal-width: 56rem;
+  --modal-width: 48rem;
 }
 
 .form {
@@ -17,8 +17,13 @@
 }
 
 .datesRow {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: 0.4rem 1rem;
   align-items: end;
+}
+
+.admissionLabel {
+  grid-column: 1 / -1;
 }
 
 .birthDateRow {
@@ -69,13 +74,10 @@
   .fullWidth {
     grid-column: auto;
   }
-
-  .datesRow {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (width <= 440px) {
+  .datesRow,
   .birthDateRow {
     grid-template-columns: 1fr;
   }

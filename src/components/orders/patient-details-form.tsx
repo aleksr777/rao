@@ -40,15 +40,16 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
         />
       </label>
       <div className={`${styles.datesRow} ${styles.fullWidth}`}>
-        <label>
+        <label className={styles.admissionLabel} htmlFor="orders-admission-date">
           Дата поступления в реанимационное отделение
-          <FormInput
-            name="admissionDate"
-            type="date"
-            value={values.admissionDate}
-            onValueChange={(value) => onChange('admissionDate', value)}
-          />
         </label>
+        <FormInput
+          id="orders-admission-date"
+          name="admissionDate"
+          type="date"
+          value={values.admissionDate}
+          onValueChange={(value) => onChange('admissionDate', value)}
+        />
         <CalculatedValue label="Сутки пребывания">
           {values.stayDay && (
             <>
