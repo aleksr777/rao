@@ -47,6 +47,7 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           id="orders-admission-date"
           name="admissionDate"
           type="date"
+          showToday={false}
           value={values.admissionDate}
           onValueChange={(value) => onChange('admissionDate', value)}
         />
