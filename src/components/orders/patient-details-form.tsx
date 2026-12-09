@@ -49,16 +49,6 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
             onValueChange={(value) => onChange('admissionDate', value)}
           />
         </label>
-        <label>
-          Дата назначений
-          <FormInput
-            name="date"
-            type="date"
-            showToday
-            value={values.date}
-            onValueChange={(value) => onChange('date', value)}
-          />
-        </label>
         <CalculatedValue label="Сутки пребывания">
           {values.stayDay && (
             <>
@@ -68,6 +58,16 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           )}
         </CalculatedValue>
       </div>
+      <label className={styles.fullWidth}>
+        Дата назначений
+        <FormInput
+          name="date"
+          type="date"
+          showToday
+          value={values.date}
+          onValueChange={(value) => onChange('date', value)}
+        />
+      </label>
       <label className={styles.fullWidth}>
         Фамилия, имя, отчество (при наличии)
         <FormInput
@@ -88,6 +88,8 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           />
         </label>
         <AgeResult age={values.age} />
+      </div>
+      <div className={styles.fullWidth}>
         <WeightField value={values.weight} onChange={(value) => onChange('weight', value)} />
       </div>
       <label className={styles.fullWidth}>

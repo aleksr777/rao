@@ -33,16 +33,16 @@ it('edits the name and calculates age from the birth date and chart date', () =>
     ),
   ).toEqual(['medicalRecordNumber']);
   expect(fields.children[1].querySelector('[name="admissionDate"]')).toBeTruthy();
-  expect(fields.children[1].querySelector('[name="date"]')).toBeTruthy();
+  expect(fields.children[2].querySelector('[name="date"]')).toBeTruthy();
   expect(fields.children[1].querySelector('output[aria-label="Сутки пребывания"]')).toBeTruthy();
   expect(screen.queryByText('Пребывает в РАО, сутки')).toBeNull();
   expect(dialog.querySelector('label:has([name="date"])')?.textContent).toContain(
     'Дата назначений',
   );
-  expect(fields.children[2].querySelector('[name="fullName"]')).toBeTruthy();
-  expect(fields.children[3].querySelector('[name="birthDate"]')).toBeTruthy();
-  expect(fields.children[3].querySelector('output[aria-label="Возраст"]')).toBeTruthy();
-  expect(fields.children[3].querySelector('[name="weight"]')).toBeTruthy();
+  expect(fields.children[3].querySelector('[name="fullName"]')).toBeTruthy();
+  expect(fields.children[4].querySelector('[name="birthDate"]')).toBeTruthy();
+  expect(fields.children[4].querySelector('output[aria-label="Возраст"]')).toBeTruthy();
+  expect(fields.children[5].querySelector('[name="weight"]')).toBeTruthy();
   expect(screen.queryByText('Возраст')).toBeNull();
   expect(dialog.querySelector('[name="stayDay"]')).toBeNull();
 
@@ -63,8 +63,8 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="date"]')!, {
     target: { value: '30.11.2026' },
   });
-  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('Возраст:35 лет');
-  expect(screen.getByRole('status', { name: 'Возраст' }).querySelector('br')).toBeTruthy();
+  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('Возраст: 35 лет');
+  expect(screen.getByRole('status', { name: 'Возраст' }).querySelector('br')).toBeNull();
   const stay = screen.getByRole('status', { name: 'Сутки пребывания' });
   expect(stay.textContent).toBe('Пребывает в реанимационном отделении: 3-е сутки');
   expect(stay.querySelector('br')).toBeNull();
@@ -75,7 +75,7 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="date"]')!, {
     target: { value: '01.12.2026' },
   });
-  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('Возраст:36 лет');
+  expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('Возраст: 36 лет');
   fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="weight"]')!, {
     target: { value: '70.5' },
   });

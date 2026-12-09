@@ -1,5 +1,5 @@
 .modal {
-  --modal-width: 64rem;
+  --modal-width: 56rem;
 }
 
 .form {
@@ -17,14 +17,16 @@
 }
 
 .datesRow {
-  grid-template-columns: minmax(0, 1fr) 13rem minmax(0, 1.12fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
 }
 
 .birthDateRow {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  column-gap: 1rem;
 }
 
+.birthDateRow output,
 .stayDay {
   white-space: nowrap;
 }
@@ -63,22 +65,17 @@
   overflow-wrap: anywhere;
 }
 
-@media (width < 64rem) {
-  .datesRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .datesRow > .calculatedResult {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (width <= 680px) {
   .fullWidth {
     grid-column: auto;
   }
 
-  .datesRow,
+  .datesRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (width <= 440px) {
   .birthDateRow {
     grid-template-columns: 1fr;
   }
