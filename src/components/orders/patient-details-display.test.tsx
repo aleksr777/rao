@@ -31,7 +31,8 @@ it('edits the name and calculates age from the birth date and chart date', () =>
     [...fields.children[0].querySelectorAll('input[name]')].map((input) =>
       input.getAttribute('name'),
     ),
-  ).toEqual(['medicalRecordNumber', 'admissionDate']);
+  ).toEqual(['medicalRecordNumber']);
+  expect(fields.children[1].querySelector('[name="admissionDate"]')).toBeTruthy();
   expect(fields.children[1].querySelector('[name="date"]')).toBeTruthy();
   expect(fields.children[1].querySelector('output[aria-label="Сутки пребывания"]')).toBeTruthy();
   expect(screen.queryByText('Пребывает в РАО, сутки')).toBeNull();
@@ -65,8 +66,8 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   expect(screen.getByRole('status', { name: 'Возраст' }).textContent).toBe('Возраст:35 лет');
   expect(screen.getByRole('status', { name: 'Возраст' }).querySelector('br')).toBeTruthy();
   const stay = screen.getByRole('status', { name: 'Сутки пребывания' });
-  expect(stay.textContent).toBe('Пребывает в реанимационном отделении:3-е сутки');
-  expect(stay.querySelector('br')).toBeTruthy();
+  expect(stay.textContent).toBe('Пребывает в реанимационном отделении: 3-е сутки');
+  expect(stay.querySelector('br')).toBeNull();
   expect(stay.querySelector('strong')).toBeNull();
   expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
     'Возраст: 35 лет',
@@ -82,7 +83,7 @@ it('edits the name and calculates age from the birth date and chart date', () =>
     'Масса тела: 70,5 кг',
   );
   expect(screen.getByRole('status', { name: 'Сутки пребывания' }).textContent).toBe(
-    'Пребывает в реанимационном отделении:4-е сутки',
+    'Пребывает в реанимационном отделении: 4-е сутки',
   );
   expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
     '4-е сутки',

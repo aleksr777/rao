@@ -1,5 +1,5 @@
 .modal {
-  --modal-width: 48rem;
+  --modal-width: 64rem;
 }
 
 .form {
@@ -10,25 +10,23 @@
   grid-column: 1 / -1;
 }
 
-.topRow,
-.ordersDateRow,
+.datesRow,
 .birthDateRow {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 1.25rem;
 }
 
-.topRow {
-  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+.datesRow {
+  grid-template-columns: minmax(0, 1fr) 13rem minmax(0, 1.12fr);
+  align-items: end;
 }
 
 .birthDateRow {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.topRow > label,
-.ordersDateRow > label {
-  justify-content: flex-end;
+.stayDay {
+  white-space: nowrap;
 }
 
 .medicalRecordNumber > input {
@@ -65,13 +63,22 @@
   overflow-wrap: anywhere;
 }
 
+@media (width < 64rem) {
+  .datesRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .datesRow > .calculatedResult {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (width <= 680px) {
   .fullWidth {
     grid-column: auto;
   }
 
-  .topRow,
-  .ordersDateRow,
+  .datesRow,
   .birthDateRow {
     grid-template-columns: 1fr;
   }

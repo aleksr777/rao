@@ -31,15 +31,15 @@ type Props = {
 export const PatientDetailsForm = ({ values, onChange }: Props) => (
   <div className={styles.form}>
     <div className={ui.formGrid}>
-      <div className={`${styles.topRow} ${styles.fullWidth}`}>
-        <label className={styles.medicalRecordNumber}>
-          № медицинской карты
-          <FormInput
-            name="medicalRecordNumber"
-            value={values.medicalRecordNumber}
-            onChange={(event) => onChange('medicalRecordNumber', event.target.value)}
-          />
-        </label>
+      <label className={`${styles.medicalRecordNumber} ${styles.fullWidth}`}>
+        № медицинской карты
+        <FormInput
+          name="medicalRecordNumber"
+          value={values.medicalRecordNumber}
+          onChange={(event) => onChange('medicalRecordNumber', event.target.value)}
+        />
+      </label>
+      <div className={`${styles.datesRow} ${styles.fullWidth}`}>
         <label>
           Дата поступления в реанимационное отделение
           <FormInput
@@ -49,8 +49,6 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
             onValueChange={(value) => onChange('admissionDate', value)}
           />
         </label>
-      </div>
-      <div className={`${styles.ordersDateRow} ${styles.fullWidth}`}>
         <label>
           Дата назначений
           <FormInput
@@ -64,9 +62,8 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
         <CalculatedValue label="Сутки пребывания">
           {values.stayDay && (
             <>
-              Пребывает в реанимационном отделении:
-              <br />
-              {formatStayDay(values.stayDay)}
+              Пребывает в реанимационном отделении:{' '}
+              <span className={styles.stayDay}>{formatStayDay(values.stayDay)}</span>
             </>
           )}
         </CalculatedValue>
