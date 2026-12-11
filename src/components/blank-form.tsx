@@ -2,7 +2,6 @@ import { layouts } from './form-layouts';
 import { GroupedPaper } from './grouped-paper/grouped-paper';
 import { isOrderGroup } from './orders/order-group-titles';
 import { OrderGroupModal } from './orders/order-group-modal';
-import { PrescriptionChart } from './orders/prescription-chart';
 import { PrescriptionModal } from './orders/prescription-modal';
 import { getPrescriptionRow } from './orders/prescription-model';
 import { usePrescriptions } from './orders/use-prescriptions';
@@ -20,8 +19,6 @@ import { usePagePrint } from './use-page-print';
 import { isBoolean, useSessionState } from './workspace-session/use-session-state';
 
 export const BlankForm = ({ page }: { page: AppPage }) => {
-  const { title, pages, orientation } = layouts[page];
-  const { printPageNumber, printPage } = usePagePrint(orientation);
   const [activeGroup, setActiveGroup] = useSessionState<string | null>(
     `rao:ui:${page}:active-group`,
     null,
@@ -34,6 +31,8 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
     recipient,
     patientDetails.date,
   );
+  const { title, pages, orientation } = layouts(patientDetails, prescriptions)[page];
+  const { printPageNumber, printPage } = usePagePrint(orientation);
   const activePrescription = getPrescriptionRow(activeGroup);
   const [registryOpen, setRegistryOpen] = useSessionState(
     `rao:ui:${page}:registry`,
@@ -77,11 +76,7 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
             }
             className={page === 'orders' ? 'orders-paper' : undefined}
           >
-            {page === 'orders' && index === 0 ? (
-              <PrescriptionChart values={patientDetails} prescriptions={prescriptions} />
-            ) : (
-              content
-            )}
+            {content}
           </section>
         ))}
       </GroupedPaper>

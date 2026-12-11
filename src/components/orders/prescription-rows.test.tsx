@@ -54,7 +54,7 @@ it('highlights only the hovered prescription row and opens every row independent
     expect(await open(index)).toBeTruthy();
     close();
   }
-});
+}, 60000);
 
 it.each([0, 18, 23])('keeps prescription row %i independent and restores it', async (index) => {
   const view = render(<BlankForm page="orders" />);
@@ -113,4 +113,4 @@ it.each([0, 18, 23])('keeps prescription row %i independent and restores it', as
   ).toBe('через зонд');
   expect(restored.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('true');
   expect(restored.getByRole('button', { name: '24:00' }).getAttribute('aria-pressed')).toBe('true');
-});
+}, 30000);

@@ -1,3 +1,6 @@
+import { formatDateInput } from '../form-input/temporal-value';
+import type { PatientDetailsValues } from './patient-details-form';
+
 const columns = [
   { label: '№', width: 7.62 },
   { label: 'Дата введения', width: 17.5 },
@@ -17,9 +20,7 @@ const columns = [
   { label: 'Примечания', width: 35.01 },
 ];
 
-const patientFields = ['Пациент:', 'Дата рождения:', 'Номер истории болезни:', 'Диагноз:'];
-
-export const ControlledMedicationChart = () => (
+export const ControlledMedicationChart = ({ values }: { values: PatientDetailsValues }) => (
   <div className="controlled-medications">
     <h2>Лист назначений наркотических средств (НС) и психотропных веществ (ПВ).</h2>
     <div
@@ -29,9 +30,10 @@ export const ControlledMedicationChart = () => (
       tabIndex={0}
       aria-label="Данные пациента"
     >
-      {patientFields.map((label) => (
-        <p key={label}>{label}</p>
-      ))}
+      <p>Пациент: {values.fullName}</p>
+      <p>Дата рождения: {values.birthDate ? formatDateInput(values.birthDate) : ''}</p>
+      <p>Номер истории болезни: {values.medicalRecordNumber}</p>
+      <p>Диагноз: {values.diagnosis}</p>
     </div>
     <div
       data-cell-group="controlledMedications"

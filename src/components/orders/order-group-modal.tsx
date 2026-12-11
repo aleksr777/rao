@@ -14,12 +14,15 @@ type Props = {
   onClose: () => void;
 };
 
-export const OrderGroupModal = ({ group, values, onChange, onClose }: Props) => (
-  <Modal
-    title={orderGroupTitles[group]}
-    onClose={onClose}
-    className={group === 'patientDetails' ? styles.modal : undefined}
-  >
-    {group === 'patientDetails' && <PatientDetailsForm values={values} onChange={onChange} />}
-  </Modal>
-);
+export const OrderGroupModal = ({ group, values, onChange, onClose }: Props) => {
+  const isPatientGroup = group === 'patientDetails' || group === 'medicationPatient';
+  return (
+    <Modal
+      title={orderGroupTitles[group]}
+      onClose={onClose}
+      className={isPatientGroup ? styles.modal : undefined}
+    >
+      {isPatientGroup && <PatientDetailsForm values={values} onChange={onChange} />}
+    </Modal>
+  );
+};
