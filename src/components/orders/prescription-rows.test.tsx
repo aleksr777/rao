@@ -56,28 +56,32 @@ it('highlights only the hovered prescription row and opens every row independent
   }
 }, 60000);
 
-it.each([0, 18, 23])('keeps prescription row %i independent and restores it', async (index) => {
+it.each([0, 18, 23])('edits row %i', async (index) => {
   const view = render(<BlankForm page="orders" />);
   const dialog = within(await open(index));
   const medication = dialog.getByRole('textbox', { name: 'Название препарата' });
-  const route = dialog.getByRole('textbox', { name: 'Способ введения' }) as HTMLInputElement;
   fireEvent.change(medication, { target: { value: 'Препарат А' } });
-  const toggle = dialog.getByRole('button', {
-    name: 'Показать сохранённые варианты: Способ введения',
-  });
-  fireEvent.click(toggle);
-  for (const option of administrationRoutes) {
-    expect(dialog.getByRole('button', { name: option })).toBeTruthy();
+  if (index === 0) {
+    const route = dialog.getByRole('textbox', { name: 'Способ введения' }) as HTMLInputElement;
+    const toggle = dialog.getByRole('button', {
+      name: 'Показать сохранённые варианты: Способ введения',
+    });
+    fireEvent.click(toggle);
+    for (const option of administrationRoutes) {
+      expect(dialog.getByRole('button', { name: option })).toBeTruthy();
+    }
+    fireEvent.click(dialog.getByRole('button', { name: administrationRoutes[0] }));
+    expect(route.value).toBe(administrationRoutes[0]);
+    expect(route.readOnly).toBe(true);
+    fireEvent.click(toggle);
+    fireEvent.click(
+      dialog.getByRole('button', { name: 'Свой вариант — очистить поле: Способ введения' }),
+    );
+    expect(route.readOnly).toBe(false);
+    fireEvent.change(route, { target: { value: 'через зонд' } });
+  } else {
+    expect(dialog.queryByRole('textbox', { name: 'Способ введения' })).toBeNull();
   }
-  fireEvent.click(dialog.getByRole('button', { name: administrationRoutes[0] }));
-  expect(route.value).toBe(administrationRoutes[0]);
-  expect(route.readOnly).toBe(true);
-  fireEvent.click(toggle);
-  fireEvent.click(
-    dialog.getByRole('button', { name: 'Свой вариант — очистить поле: Способ введения' }),
-  );
-  expect(route.readOnly).toBe(false);
-  fireEvent.change(route, { target: { value: 'через зонд' } });
   const times = within(dialog.getByRole('group', { name: 'Время введения' }));
   expect(times.getAllByRole('button').map((button) => button.textContent)).toEqual(
     hours.map((hour) => (hour === '00' ? '24' : hour) + ':00'),
@@ -94,7 +98,9 @@ it.each([0, 18, 23])('keeps prescription row %i independent and restores it', as
   fireEvent.click(times.getByRole('button', { name: '08:00' }));
   expect(times.getByRole('button', { name: '08:00' }).getAttribute('aria-pressed')).toBe('false');
   close();
-  expect(row(index).cells[0].textContent).toContain('Препарат А через зонд');
+  expect(row(index).cells[0].textContent).toContain(
+    index === 0 ? 'Препарат А через зонд' : 'Препарат А',
+  );
   expect(row(index).cells[24].textContent).toBe('н');
   expect(row(index).cells[17].textContent).toBe('н');
   expect(row(index).cells[1].textContent).toBe('');
@@ -109,8 +115,9 @@ it.each([0, 18, 23])('keeps prescription row %i independent and restores it', as
   render(<BlankForm page="orders" />);
   const restored = within(await open(index));
   expect(
-    (restored.getByRole('textbox', { name: 'Способ введения' }) as HTMLInputElement).value,
-  ).toBe('через зонд');
+    (restored.getByRole('textbox', { name: 'Название препарата' }) as HTMLInputElement).value,
+  ).toBe('Препарат А');
+  expect(restored.queryByRole('textbox', { name: 'Способ введения' }) === null).toBe(index !== 0);
   expect(restored.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('true');
   expect(restored.getByRole('button', { name: '24:00' }).getAttribute('aria-pressed')).toBe('true');
 }, 30000);

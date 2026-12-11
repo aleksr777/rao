@@ -21,6 +21,8 @@ const getSection = (row: number) => {
   return section;
 };
 
+export const hasAdministrationRoute = (row: number) => getSection(row).group === 'prescriptions';
+
 export const prescriptionGroupId = (row: number) => {
   const { group, start } = getSection(row);
   return `${group}:${row - start}`;

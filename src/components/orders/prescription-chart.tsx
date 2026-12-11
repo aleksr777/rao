@@ -4,7 +4,12 @@ import type { PatientDetailsValues } from './patient-details-form';
 import { formatStayDay } from './stay-day';
 import { formatWeight } from './weight';
 import { formatAllergies } from './allergies';
-import { prescriptionGroupId, prescriptionSections, type Prescription } from './prescription-model';
+import {
+  hasAdministrationRoute,
+  prescriptionGroupId,
+  prescriptionSections,
+  type Prescription,
+} from './prescription-model';
 
 type Props = { values?: PatientDetailsValues; prescriptions: Prescription[] };
 
@@ -87,7 +92,9 @@ export const PrescriptionChart = ({ values, prescriptions }: Props) => (
         const items = prescriptions.slice(start, start + count);
         return {
           rows: items.map((item, index) =>
-            [index === 0 ? label : '', item.medication, item.route].filter(Boolean).join(' '),
+            [index === 0 ? label : '', item.medication, hasAdministrationRoute(start) ? item.route : '']
+              .filter(Boolean)
+              .join(' '),
           ),
           dashed: group > 0,
           rowGroupIds: items.map((_, index) => prescriptionGroupId(start + index)),
