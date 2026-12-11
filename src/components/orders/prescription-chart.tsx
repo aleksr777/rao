@@ -4,15 +4,7 @@ import type { PatientDetailsValues } from './patient-details-form';
 import { formatStayDay } from './stay-day';
 import { formatWeight } from './weight';
 import { formatAllergies } from './allergies';
-import { prescriptionGroupId, type Prescription } from './prescription-model';
-
-const prescriptionRows = (label: string, count: number) =>
-  Array.from({ length: count }, (_, i) => (i === 0 ? label : ''));
-
-const otherGroups = [
-  { rows: prescriptionRows('Дозатор:', 5), dashed: true },
-  { rows: prescriptionRows('Инфузия:', 10), dashed: true },
-];
+import { prescriptionGroupId, prescriptionSections, type Prescription } from './prescription-model';
 
 type Props = { values?: PatientDetailsValues; prescriptions: Prescription[] };
 
@@ -91,19 +83,17 @@ export const PrescriptionChart = ({ values, prescriptions }: Props) => (
     </table>
     <HourlyGrid
       title="Почасовые назначения"
-      groups={[
-        {
-          rows: prescriptions.map((item, index) =>
-            [index === 0 ? 'Назначения:' : '', item.medication, item.route]
-              .filter(Boolean)
-              .join(' '),
+      groups={prescriptionSections.map(({ label, start, count }, group) => {
+        const items = prescriptions.slice(start, start + count);
+        return {
+          rows: items.map((item, index) =>
+            [index === 0 ? label : '', item.medication, item.route].filter(Boolean).join(' '),
           ),
-          rowGroupIds: prescriptions.map((_, index) => prescriptionGroupId(index)),
-          rowHours: prescriptions.map((item) => item.hours),
-        },
-        ...otherGroups,
-      ]}
-      groupIds={['prescriptions', 'dispenser', 'infusion']}
+          dashed: group > 0,
+          rowGroupIds: items.map((_, index) => prescriptionGroupId(start + index)),
+          rowHours: items.map((item) => item.hours),
+        };
+      })}
     />
   </>
 );

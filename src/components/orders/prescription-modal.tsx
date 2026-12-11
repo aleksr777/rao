@@ -2,7 +2,12 @@ import Modal from '../modal/modal';
 import { FormInput } from '../form-input/form-input';
 import { SavedOptionsField } from '../transfusion-protocol/saved-options-field';
 import ui from '../../styles/ui';
-import { administrationRoutes, hours, type Prescription } from './prescription-model';
+import {
+  administrationRoutes,
+  hours,
+  prescriptionRowTitle,
+  type Prescription,
+} from './prescription-model';
 import styles from './prescription-modal.module.css';
 
 const frequentHours = new Set(['10', '12', '14', '18', '22', '02', '06']);
@@ -15,7 +20,7 @@ type Props = {
 };
 
 export const PrescriptionModal = ({ row, value, onChange, onClose }: Props) => (
-  <Modal title={`Основные назначения: строка ${row + 1}`} onClose={onClose}>
+  <Modal title={prescriptionRowTitle(row)} onClose={onClose}>
     <div className={ui.stack}>
       <div>
         <label className={ui.fieldLabel} htmlFor="prescription-medication">

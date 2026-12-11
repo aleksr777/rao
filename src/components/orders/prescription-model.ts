@@ -1,16 +1,47 @@
-export const PRESCRIPTION_ROW_COUNT = 18;
+import { orderGroupTitles } from './order-group-titles';
+
+export const prescriptionSections = [
+  { group: 'prescriptions', label: 'Назначения:', start: 0, count: 18 },
+  { group: 'dispenser', label: 'Дозатор:', start: 18, count: 5 },
+  { group: 'infusion', label: 'Инфузия:', start: 23, count: 10 },
+] as const;
+
+export const PRESCRIPTION_ROW_COUNT = prescriptionSections.reduce(
+  (total, section) => total + section.count,
+  0,
+);
 
 export const hours = Array.from({ length: 24 }, (_, i) => String((i + 8) % 24).padStart(2, '0'));
 
-export const prescriptionGroupId = (row: number) => `prescriptions:${row}`;
+const getSection = (row: number) => {
+  const section = prescriptionSections.find(
+    ({ start, count }) => row >= start && row < start + count,
+  );
+  if (!section) throw new RangeError('Неизвестная строка назначения');
+  return section;
+};
+
+export const prescriptionGroupId = (row: number) => {
+  const { group, start } = getSection(row);
+  return `${group}:${row - start}`;
+};
+
+export const prescriptionRowTitle = (row: number) => {
+  const { group, start } = getSection(row);
+  return `${orderGroupTitles[group]}: строка ${row - start + 1}`;
+};
 
 export const getPrescriptionRow = (group: unknown): number | null => {
-  if (group === 'prescriptions') return 0;
   if (typeof group !== 'string') return null;
-  const match = /^prescriptions:(\d+)$/.exec(group);
-  if (!match) return null;
-  const row = Number(match[1]);
-  return row < PRESCRIPTION_ROW_COUNT && prescriptionGroupId(row) === group ? row : null;
+  const section = prescriptionSections.find(
+    (item) => group === item.group || group.startsWith(item.group + ':'),
+  );
+  if (!section) return null;
+  if (group === section.group) return section.start;
+  const localRow = Number(group.slice(section.group.length + 1));
+  if (!Number.isInteger(localRow) || localRow < 0 || localRow >= section.count) return null;
+  const row = section.start + localRow;
+  return prescriptionGroupId(row) === group ? row : null;
 };
 
 export const administrationRoutes = [

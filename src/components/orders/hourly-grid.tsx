@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { hours } from './prescription-model';
+import { getPrescriptionRow, hours, prescriptionRowTitle } from './prescription-model';
 import './orders.css';
 
 export type HourlyGroup = {
@@ -13,10 +13,9 @@ type Props = {
   title: string;
   groups: HourlyGroup[];
   monitoring?: boolean;
-  groupIds?: string[];
 };
 
-export const HourlyGrid = ({ title, groups, monitoring, groupIds }: Props) => (
+export const HourlyGrid = ({ title, groups, monitoring }: Props) => (
   <table
     className={monitoring ? 'hour-grid monitoring' : 'hour-grid prescriptions'}
     aria-label={title}
@@ -25,7 +24,7 @@ export const HourlyGrid = ({ title, groups, monitoring, groupIds }: Props) => (
       <col className="row-label" />
       <col span={24} />
     </colgroup>
-    <thead data-cell-group={groups[0]?.rowGroupIds ? undefined : groupIds?.[0]}>
+    <thead>
       <tr>
         <th scope="col">Время:</th>
         {hours.map((hour) => (
@@ -36,42 +35,31 @@ export const HourlyGrid = ({ title, groups, monitoring, groupIds }: Props) => (
       </tr>
     </thead>
     {groups.map(({ rows, dashed, rowGroupIds, rowHours }, group) => (
-      <tbody
-        key={group}
-        className={dashed ? 'dashed' : undefined}
-        data-cell-group={rowGroupIds ? undefined : groupIds?.[group]}
-      >
-        {rows.map((label, index) => (
-          <tr key={index} data-cell-group={rowGroupIds?.[index]}>
-            <th
-              scope="row"
-              tabIndex={rowGroupIds?.[index] || (groupIds?.[group] && index === 0) ? 0 : undefined}
-              role={
-                rowGroupIds?.[index] || (groupIds?.[group] && index === 0) ? 'button' : undefined
-              }
-              aria-label={
-                rowGroupIds?.[index]
-                  ? `Основные назначения: строка ${index + 1}`
-                  : groupIds?.[group] && index === 0
-                    ? ['Основные назначения', 'Назначения через дозатор', 'Назначение инфузии'][
-                        group
-                      ]
-                    : undefined
-              }
-            >
-              {label}
-            </th>
-            {hours.map((hour) => (
-              <td key={hour}>
-                {rowHours?.[index]?.includes(hour) && (
-                  <span className="prescription-time-mark" aria-label="Запланировано">
-                    н
-                  </span>
-                )}
-              </td>
-            ))}
-          </tr>
-        ))}
+      <tbody key={group} className={dashed ? 'dashed' : undefined}>
+        {rows.map((label, index) => {
+          const row = getPrescriptionRow(rowGroupIds?.[index]);
+          return (
+            <tr key={index} data-cell-group={rowGroupIds?.[index]}>
+              <th
+                scope="row"
+                tabIndex={row !== null ? 0 : undefined}
+                role={row !== null ? 'button' : undefined}
+                aria-label={row !== null ? prescriptionRowTitle(row) : undefined}
+              >
+                {label}
+              </th>
+              {hours.map((hour) => (
+                <td key={hour}>
+                  {rowHours?.[index]?.includes(hour) && (
+                    <span className="prescription-time-mark" aria-label="Запланировано">
+                      н
+                    </span>
+                  )}
+                </td>
+              ))}
+            </tr>
+          );
+        })}
       </tbody>
     ))}
   </table>

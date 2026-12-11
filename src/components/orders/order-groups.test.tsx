@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
 import { orderGroupTitles } from './order-group-titles';
-import { prescriptionGroupId } from './prescription-model';
+import { getPrescriptionRow, prescriptionGroupId } from './prescription-model';
 
 vi.mock('../modal/modal', () => ({
   default: ({
@@ -32,13 +32,14 @@ afterEach(() => {
 it('opens a modal with the screenshot title for each of the nine groups', () => {
   render(<BlankForm page="orders" />);
   for (const [group, title] of Object.entries(orderGroupTitles)) {
-    const id = group === 'prescriptions' ? prescriptionGroupId(0) : group;
+    const row = getPrescriptionRow(group);
+    const id = row === null ? group : prescriptionGroupId(row);
     const element = document.querySelector<HTMLElement>(`[data-cell-group="${id}"]`);
     expect(element, group).not.toBeNull();
     fireEvent.click(element!);
     expect(
       screen.getByRole('dialog', {
-        name: group === 'prescriptions' ? `${title}: строка 1` : title,
+        name: row === null ? title : `${title}: строка 1`,
       }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));

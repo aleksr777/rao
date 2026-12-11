@@ -3,7 +3,13 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, expect, it, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
-import { administrationRoutes, hours, prescriptionGroupId } from './prescription-model';
+import {
+  administrationRoutes,
+  hours,
+  PRESCRIPTION_ROW_COUNT,
+  prescriptionGroupId,
+  prescriptionRowTitle,
+} from './prescription-model';
 
 vi.mock('../modal/modal', () => ({
   default: ({
@@ -35,7 +41,7 @@ const open = async (index: number) => {
   await act(async () => {
     fireEvent.click(row(index).cells[3]);
   });
-  return screen.getByRole('dialog', { name: `Основные назначения: строка ${index + 1}` });
+  return screen.getByRole('dialog', { name: prescriptionRowTitle(index) });
 };
 
 it('highlights only the hovered prescription row and opens every row independently', async () => {
@@ -44,15 +50,15 @@ it('highlights only the hovered prescription row and opens every row independent
   expect([...document.querySelectorAll('[data-group-highlight]')]).toEqual([row(4)]);
   fireEvent.mouseOver(row(5).cells[1]);
   expect([...document.querySelectorAll('[data-group-highlight]')]).toEqual([row(5)]);
-  for (let index = 0; index < 18; index++) {
+  for (let index = 0; index < PRESCRIPTION_ROW_COUNT; index++) {
     expect(await open(index)).toBeTruthy();
     close();
   }
 });
 
-it('keeps medication, route and planned hours independent and restores them on remount', async () => {
+it.each([0, 18, 23])('keeps prescription row %i independent and restores it', async (index) => {
   const view = render(<BlankForm page="orders" />);
-  const dialog = within(await open(0));
+  const dialog = within(await open(index));
   const medication = dialog.getByRole('textbox', { name: 'Название препарата' });
   const route = dialog.getByRole('textbox', { name: 'Способ введения' }) as HTMLInputElement;
   fireEvent.change(medication, { target: { value: 'Препарат А' } });
@@ -88,19 +94,20 @@ it('keeps medication, route and planned hours independent and restores them on r
   fireEvent.click(times.getByRole('button', { name: '08:00' }));
   expect(times.getByRole('button', { name: '08:00' }).getAttribute('aria-pressed')).toBe('false');
   close();
-  expect(row(0).cells[0].textContent).toContain('Препарат А через зонд');
-  expect(row(0).cells[24].textContent).toBe('н');
-  expect(row(0).cells[17].textContent).toBe('н');
-  expect(row(0).cells[1].textContent).toBe('');
-  const other = within(await open(1));
+  expect(row(index).cells[0].textContent).toContain('Препарат А через зонд');
+  expect(row(index).cells[24].textContent).toBe('н');
+  expect(row(index).cells[17].textContent).toBe('н');
+  expect(row(index).cells[1].textContent).toBe('');
+  const other = within(await open(index + 1));
   expect(
     (other.getByRole('textbox', { name: 'Название препарата' }) as HTMLInputElement).value,
   ).toBe('');
   expect(other.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('false');
   close();
+  expect(row((index + 18) % PRESCRIPTION_ROW_COUNT).cells[17].textContent).toBe('');
   view.unmount();
   render(<BlankForm page="orders" />);
-  const restored = within(await open(0));
+  const restored = within(await open(index));
   expect(
     (restored.getByRole('textbox', { name: 'Способ введения' }) as HTMLInputElement).value,
   ).toBe('через зонд');
