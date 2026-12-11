@@ -169,6 +169,18 @@
   padding: 0 0.45mm;
 }
 
+.investigations td {
+  text-align: center;
+  font-weight: bold;
+}
+
+.investigations tr:nth-child(-n + 2) td {
+  font-size: 6.5pt;
+  font-weight: normal;
+  padding: 0;
+  white-space: nowrap;
+}
+
 .investigations th span {
   font-weight: normal;
   padding-left: 0.5mm;

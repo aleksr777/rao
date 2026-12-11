@@ -3,7 +3,10 @@ import { FormInput, FormTextarea } from '../form-input/form-input';
 import { SavedOptionsField } from '../transfusion-protocol/saved-options-field';
 import ui from '../../styles/ui';
 import { administrationRoutes } from './prescription-model';
-import { controlledMedicationTitle, type ControlledMedication } from './controlled-medication-model';
+import {
+  controlledMedicationTitle,
+  type ControlledMedication,
+} from './controlled-medication-model';
 
 type Props = {
   row: number;

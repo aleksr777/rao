@@ -1,79 +1,5 @@
-const labTests = [
-  'Дата:',
-  'Время:',
-  'Общий анализ крови',
-  'Общий анализ мочи',
-  'Биохимический анализ крови:',
-  '- глюкоза',
-  '- общий белок',
-  '- креатинин',
-  '- мочевина',
-  '- билирубин общ.',
-  '- билирубин непрямой',
-  '- билирубин прям.',
-  '- амилаза',
-  '- АЛТ',
-  '- АСТ',
-  '- КФК',
-  '- Тропониновый тест',
-  '- С-реактивный белок',
-  '- прокальцитониновый тест',
-  '- D-димеры',
-  '',
-  'Электролиты:',
-  '- калий',
-  '- натрий',
-  '- хлор',
-  '- кальций',
-  'Кислотно-щелочное состояние',
-];
-const otherTests = [
-  'Дата:',
-  'Время:',
-  'Коагулограмма:',
-  '- ПТИ',
-  '- АЧТВ',
-  '- МНО',
-  '- Фибриноген',
-  '',
-  'Группа крови',
-  'ЭКГ',
-  'Рентгенография:',
-  '- органов грудной клетки',
-  '- органов брюшной полости',
-  '- костей черепа',
-  '',
-  '',
-  'Исследование на ВИЧ',
-  'Исследование на гепатиты',
-  'Исследование на сифилис',
-];
-
-const TestList = ({ labels, title }: { labels: string[]; title: string }) => (
-  <table className="investigations" aria-label={title} data-cell-group="investigations">
-    <colgroup>
-      <col className="test-label" />
-      <col span={3} />
-    </colgroup>
-    <tbody>
-      {labTests.map((_, i) => (
-        <tr key={i}>
-          <th
-            scope="row"
-            role={i === 0 ? 'button' : undefined}
-            tabIndex={i === 0 ? 0 : undefined}
-            aria-label={i === 0 ? 'Назначения' : undefined}
-          >
-            {labels[i]?.startsWith('-') ? <span>{labels[i]}</span> : labels[i]}
-          </th>
-          <td />
-          <td />
-          <td />
-        </tr>
-      ))}
-    </tbody>
-  </table>
-);
+import { InvestigationTable } from './investigation-table';
+import { investigationTables, type InvestigationValues } from './investigation-model';
 
 const balanceRows = [
   ['Инфузия', 'Диурез'],
@@ -86,12 +12,13 @@ const balanceRows = [
   ['Всего:', 'Всего:'],
 ];
 
-export const InvestigationChart = () => (
+export const InvestigationChart = ({ values }: { values: InvestigationValues }) => (
   <>
     <h2 className="investigation-title">Назначение исследований</h2>
     <div className="study-tables">
-      <TestList title="Лабораторные исследования" labels={labTests} />
-      <TestList title="Коагулограмма и другие исследования" labels={otherTests} />
+      {investigationTables.map((table) => (
+        <InvestigationTable key={table.id} {...table} values={values} />
+      ))}
       <table className="fluid-balance" aria-label="Гидробаланс">
         <colgroup>
           <col style={{ width: '32%' }} />

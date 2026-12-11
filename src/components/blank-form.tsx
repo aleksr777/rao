@@ -3,6 +3,7 @@ import { GroupedPaper } from './grouped-paper/grouped-paper';
 import { OrderEditor } from './orders/order-editor';
 import { isOrderEditorGroup } from './orders/order-editor-group';
 import { useControlledMedications } from './orders/use-controlled-medications';
+import { useInvestigations } from './orders/use-investigations';
 import { usePrescriptions } from './orders/use-prescriptions';
 import { usePatientDetails } from './orders/use-patient-details';
 import { useState } from 'react';
@@ -28,11 +29,11 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
   const patient = usePatientDetails(recipient);
   const prescriptions = usePrescriptions(recipient, patient.values.date);
   const controlled = useControlledMedications(recipient, patient.values.date);
-  const { title, pages, orientation } = layouts(
-    patient.values,
-    prescriptions.values,
-    controlled.values,
-  )[page];
+  const investigations = useInvestigations(recipient, patient.values.date);
+  const { title, pages, orientation } = layouts(patient.values, prescriptions.values, {
+    controlled: controlled.values,
+    investigations: investigations.values,
+  })[page];
   const { printPageNumber, printPage } = usePagePrint(orientation);
   const [registryOpen, setRegistryOpen] = useSessionState(
     `rao:ui:${page}:registry`,
@@ -85,6 +86,7 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
           patient={patient}
           prescriptions={prescriptions}
           controlled={controlled}
+          investigations={investigations}
           onClose={() => setActiveGroup(null)}
         />
       )}

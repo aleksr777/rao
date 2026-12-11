@@ -1,4 +1,5 @@
 import { isOrderGroup } from './order-group-titles';
+import { InvestigationModal } from './investigation-modal';
 import { OrderGroupModal } from './order-group-modal';
 import { PrescriptionModal } from './prescription-modal';
 import { ControlledMedicationModal } from './controlled-medication-modal';
@@ -6,6 +7,7 @@ import { getPrescriptionRow } from './prescription-model';
 import { getControlledMedicationRow } from './controlled-medication-model';
 import type { usePatientDetails } from './use-patient-details';
 import type { usePrescriptions } from './use-prescriptions';
+import type { useInvestigations } from './use-investigations';
 import type { useControlledMedications } from './use-controlled-medications';
 
 type Props = {
@@ -13,10 +15,26 @@ type Props = {
   patient: ReturnType<typeof usePatientDetails>;
   prescriptions: ReturnType<typeof usePrescriptions>;
   controlled: ReturnType<typeof useControlledMedications>;
+  investigations: ReturnType<typeof useInvestigations>;
   onClose: () => void;
 };
 
-export const OrderEditor = ({ group, patient, prescriptions, controlled, onClose }: Props) => {
+export const OrderEditor = ({
+  group,
+  patient,
+  prescriptions,
+  controlled,
+  investigations,
+  onClose,
+}: Props) => {
+  if (group === 'investigations')
+    return (
+      <InvestigationModal
+        values={investigations.values}
+        onChange={investigations.change}
+        onClose={onClose}
+      />
+    );
   const row = getPrescriptionRow(group);
   if (row !== null)
     return (

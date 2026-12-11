@@ -72,7 +72,10 @@ it('renders row values, isolates other rows and restores saved data', async () =
     fireEvent.change(field(dialog, name), { target: { value } });
   }
   close();
-  expect([...row(3).cells].map((cell) => cell.textContent)).toEqual(['4', ...Object.values(values)]);
+  expect([...row(3).cells].map((cell) => cell.textContent)).toEqual([
+    '4',
+    ...Object.values(values),
+  ]);
   const next = await open(4);
   expect(field(next, 'medication').value).toBe('');
   close();

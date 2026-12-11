@@ -23,5 +23,5 @@ it('keeps the fluid-balance table outside the investigations group', () => {
   expect(tables[1].hasAttribute('data-group-highlight')).toBe(true);
   expect(balance.hasAttribute('data-group-highlight')).toBe(false);
   fireEvent.click(tables[1].querySelector('td')!);
-  expect(screen.getByRole('dialog', { name: 'Назначения' })).toBeTruthy();
+  expect(screen.getByRole('dialog', { name: 'Назначение исследований' })).toBeTruthy();
 });

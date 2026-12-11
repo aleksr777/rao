@@ -5,7 +5,7 @@ export const orderGroupTitles = {
   prescriptions: 'Основные назначения',
   dispenser: 'Назначения через дозатор',
   infusion: 'Назначение инфузии',
-  investigations: 'Назначения',
+  investigations: 'Назначение исследований',
   medicationPatient: 'Данные пациента',
   controlledMedications: 'Назначение НС и ПВ',
 } as const;
