@@ -1,4 +1,5 @@
 import { getDatabase, type SqliteDatabase } from './database';
+import { removeRecipientOrders } from './order-record-store';
 import type { ProtocolValuesRecord, RecipientRecord } from './database-types';
 import {
   mergeProfileValues,
@@ -146,6 +147,7 @@ export const removeRecipient = async (id: number) => {
       sql: 'DELETE FROM blood_request_records WHERE recipient_id = $id',
       bind: { $id: id },
     });
+    removeRecipientOrders(db, id);
     db.exec({ sql: 'DELETE FROM recipients WHERE id = $id', bind: { $id: id } });
   });
 };

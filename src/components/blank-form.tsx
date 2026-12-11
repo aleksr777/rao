@@ -2,15 +2,8 @@ import { layouts } from './form-layouts';
 import { GroupedPaper } from './grouped-paper/grouped-paper';
 import { OrderEditor } from './orders/order-editor';
 import { isOrderEditorGroup } from './orders/order-editor-group';
-import { useControlledMedications } from './orders/use-controlled-medications';
-import { useInvestigations } from './orders/use-investigations';
-import { usePrescriptions } from './orders/use-prescriptions';
-import { usePatientDetails } from './orders/use-patient-details';
-import { useState } from 'react';
-import {
-  adoptCurrentRecipientFromValues,
-  readCurrentRecipient,
-} from '../storage/repositories/current-recipient';
+import { useOrderWorkspace } from './orders/use-order-workspace';
+import { adoptCurrentRecipientFromValues } from '../storage/repositories/current-recipient';
 import { PrintActions } from './print-actions';
 import { RecipientToolbar } from './site-navigation/recipient-toolbar';
 import type { AppPage } from './site-navigation/site-navigation';
@@ -25,11 +18,8 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
     (value): value is string | null =>
       value === null || (typeof value === 'string' && isOrderEditorGroup(value)),
   );
-  const [recipient, setRecipient] = useState(readCurrentRecipient);
-  const patient = usePatientDetails(recipient);
-  const prescriptions = usePrescriptions(recipient, patient.values.date);
-  const controlled = useControlledMedications(recipient, patient.values.date);
-  const investigations = useInvestigations(recipient, patient.values.date);
+  const workspace = useOrderWorkspace(page === 'orders');
+  const { recipient, patient, prescriptions, controlled, investigations } = workspace;
   const { title, pages, orientation } = layouts(patient.values, prescriptions.values, {
     controlled: controlled.values,
     investigations: investigations.values,
@@ -40,7 +30,13 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
     false,
     isBoolean,
   );
-  const refreshRecipient = () => setRecipient(readCurrentRecipient());
+
+  if (page === 'orders' && !workspace.ready)
+    return (
+      <main className="app-shell" role="status">
+        {workspace.error || 'Открываем назначения…'}
+      </main>
+    );
 
   return (
     <main className="app-shell" aria-label={title}>
@@ -55,9 +51,17 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
             onOpenCurrentRecipient={() => setRegistryOpen(true)}
             onOpenRecipients={() => setRegistryOpen(true)}
           />
-          <PrintActions pageCount={pages.length} onPrint={printPage} />
+          <PrintActions
+            pageCount={pages.length}
+            onPrint={printPage}
+            onSave={page === 'orders' ? workspace.save : undefined}
+            canSave={workspace.canSave && !workspace.saving}
+          />
         </div>
       </header>
+      {(workspace.error || workspace.saveStatus) && (
+        <p role="status">{workspace.error || workspace.saveStatus}</p>
+      )}
       <GroupedPaper
         className="blank-sheets"
         readOnly={page !== 'orders'}
@@ -100,11 +104,11 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
               recipientId: String(record.id),
               recipientName: record.fullName,
             });
-            setRecipient(selected);
+            workspace.selectRecipient(selected);
             return Boolean(selected);
           }}
-          onRecipientDeleted={refreshRecipient}
-          onRecipientDisconnected={refreshRecipient}
+          onRecipientDeleted={workspace.forgetRecipient}
+          onRecipientDisconnected={() => workspace.selectRecipient(null)}
         />
       )}
     </main>

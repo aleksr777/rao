@@ -70,6 +70,23 @@ export const initializeSchema = (db: Database) => {
         FOREIGN KEY(recipient_id) REFERENCES recipients(id)
       );
 
+      CREATE TABLE IF NOT EXISTS order_workspace (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        values_json TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS order_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        patient_key TEXT NOT NULL,
+        recipient_id INTEGER,
+        date TEXT NOT NULL,
+        values_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        UNIQUE(patient_key, date)
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_order_records_recipient
+        ON order_records(recipient_id, date);
       CREATE INDEX IF NOT EXISTS idx_recipients_name
         ON recipients(normalized_name);
       CREATE INDEX IF NOT EXISTS idx_protocol_records_recipient

@@ -8,7 +8,8 @@ type TransitionPhase = 'idle' | 'leaving' | 'entering';
 
 const TRANSITION_DURATION_MS = 160;
 
-const getPage = (): AppPage => (window.location.hash === '#/orders' ? 'orders' : 'diaries');
+const getPage = (): AppPage =>
+  !window.location.hash || window.location.hash === '#/orders' ? 'orders' : 'diaries';
 
 const App = () => {
   useEffect(() => installPrintKeyboardGuard(), []);

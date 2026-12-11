@@ -18,6 +18,7 @@ import {
   renameSavedOption,
 } from './saved-option-store';
 import { clearProtocolDraft, loadProtocolDraft, saveProtocolDraft } from './protocol-draft-store';
+import { loadOrderWorkspace, saveOrderRecord, saveOrderWorkspace } from './order-record-store';
 import { resetWorkingDrafts } from './working-draft-store';
 import {
   listProtocolRecords,
@@ -79,6 +80,12 @@ const dispatchRequest = async (request: DatabaseRequest) => {
       const payload = request.payload as { category: string; id: number };
       return removeSavedOption(payload.category, payload.id);
     }
+    case 'orders:load':
+      return loadOrderWorkspace();
+    case 'orders:save-workspace':
+      return saveOrderWorkspace(request.payload as Parameters<typeof saveOrderWorkspace>[0]);
+    case 'orders:save-record':
+      return saveOrderRecord(request.payload as Parameters<typeof saveOrderRecord>[0]);
     case 'working-drafts:reset':
       return resetWorkingDrafts();
     case 'protocol-draft:load':

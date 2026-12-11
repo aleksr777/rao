@@ -5,17 +5,10 @@ import { PrescriptionModal } from './prescription-modal';
 import { ControlledMedicationModal } from './controlled-medication-modal';
 import { getPrescriptionRow } from './prescription-model';
 import { getControlledMedicationRow } from './controlled-medication-model';
-import type { usePatientDetails } from './use-patient-details';
-import type { usePrescriptions } from './use-prescriptions';
-import type { useInvestigations } from './use-investigations';
-import type { useControlledMedications } from './use-controlled-medications';
+import type { orderWorkspaceEditors } from './order-workspace-editors';
 
-type Props = {
+type Props = ReturnType<typeof orderWorkspaceEditors> & {
   group: string | null;
-  patient: ReturnType<typeof usePatientDetails>;
-  prescriptions: ReturnType<typeof usePrescriptions>;
-  controlled: ReturnType<typeof useControlledMedications>;
-  investigations: ReturnType<typeof useInvestigations>;
   onClose: () => void;
 };
 
