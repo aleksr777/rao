@@ -41,7 +41,8 @@ export const InvestigationTable = ({ id, title, labels, values, onChange }: Prop
             const cell = investigationCell(id, row, column);
             const value = values[cell] ?? '';
             const label = `${title}, ${labels[row] || `строка ${row + 1}`}, графа ${column + 1}`;
-            if (!onChange) return <td key={column}>{row === 0 ? formatDateInput(value) : value}</td>;
+            if (!onChange)
+              return <td key={column}>{row === 0 ? formatDateInput(value) : value}</td>;
             if (row < 2)
               return (
                 <td key={column}>
