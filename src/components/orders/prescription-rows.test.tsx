@@ -56,7 +56,7 @@ it('highlights only the hovered prescription row and opens every row independent
   }
 }, 60000);
 
-it.each([0, 18, 23])('edits row %i', async (index) => {
+const editRow = async (index: number) => {
   const view = render(<BlankForm page="orders" />);
   const dialog = within(await open(index));
   const medication = dialog.getByRole('textbox', { name: 'Название препарата' });
@@ -120,4 +120,5 @@ it.each([0, 18, 23])('edits row %i', async (index) => {
   expect(restored.queryByRole('textbox', { name: 'Способ введения' }) === null).toBe(index !== 0);
   expect(restored.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('true');
   expect(restored.getByRole('button', { name: '24:00' }).getAttribute('aria-pressed')).toBe('true');
-}, 30000);
+};
+it.each([0, 18, 23])('edits row %i', editRow, 30000);

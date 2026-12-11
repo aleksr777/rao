@@ -92,7 +92,11 @@ export const PrescriptionChart = ({ values, prescriptions }: Props) => (
         const items = prescriptions.slice(start, start + count);
         return {
           rows: items.map((item, index) =>
-            [index === 0 ? label : '', item.medication, hasAdministrationRoute(start) ? item.route : '']
+            [
+              index === 0 ? label : '',
+              item.medication,
+              hasAdministrationRoute(start) ? item.route : '',
+            ]
               .filter(Boolean)
               .join(' '),
           ),

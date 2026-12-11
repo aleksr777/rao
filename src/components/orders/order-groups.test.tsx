@@ -5,6 +5,7 @@ import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
 import { orderGroupTitles } from './order-group-titles';
 import { getPrescriptionRow, prescriptionGroupId } from './prescription-model';
+import { controlledMedicationGroupId } from './controlled-medication-model';
 
 vi.mock('../modal/modal', () => ({
   default: ({
@@ -33,13 +34,18 @@ it('opens a modal with the screenshot title for each of the nine groups', () => 
   render(<BlankForm page="orders" />);
   for (const [group, title] of Object.entries(orderGroupTitles)) {
     const row = getPrescriptionRow(group);
-    const id = row === null ? group : prescriptionGroupId(row);
+    const id =
+      group === 'controlledMedications'
+        ? controlledMedicationGroupId(0)
+        : row === null
+          ? group
+          : prescriptionGroupId(row);
     const element = document.querySelector<HTMLElement>(`[data-cell-group="${id}"]`);
     expect(element, group).not.toBeNull();
     fireEvent.click(element!);
     expect(
       screen.getByRole('dialog', {
-        name: row === null ? title : `${title}: строка 1`,
+        name: row !== null || group === 'controlledMedications' ? `${title}: строка 1` : title,
       }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));

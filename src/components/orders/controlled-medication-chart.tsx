@@ -1,5 +1,11 @@
 import { formatDateInput } from '../form-input/temporal-value';
 import type { PatientDetailsValues } from './patient-details-form';
+import {
+  controlledMedicationGroupId,
+  controlledMedicationTitle,
+  hasControlledMedication,
+  type ControlledMedication,
+} from './controlled-medication-model';
 
 const columns = [
   { label: '№', width: 7.62 },
@@ -20,7 +26,9 @@ const columns = [
   { label: 'Примечания', width: 35.01 },
 ];
 
-export const ControlledMedicationChart = ({ values }: { values: PatientDetailsValues }) => (
+type Props = { values: PatientDetailsValues; rows: ControlledMedication[] };
+
+export const ControlledMedicationChart = ({ values, rows }: Props) => (
   <div className="controlled-medications">
     <h2>Лист назначений наркотических средств (НС) и психотропных веществ (ПВ).</h2>
     <div
@@ -35,12 +43,7 @@ export const ControlledMedicationChart = ({ values }: { values: PatientDetailsVa
       <p>Номер истории болезни: {values.medicalRecordNumber}</p>
       <p>Диагноз: {values.diagnosis}</p>
     </div>
-    <div
-      data-cell-group="controlledMedications"
-      role="button"
-      tabIndex={0}
-      aria-label="Назначение НС и ПВ"
-    >
+    <div>
       <table aria-label="Назначения НС и ПВ">
         <colgroup>
           {columns.map(({ label, width }) => (
@@ -57,11 +60,18 @@ export const ControlledMedicationChart = ({ values }: { values: PatientDetailsVa
           </tr>
         </thead>
         <tbody>
-          {Array.from({ length: 13 }, (_, row) => (
-            <tr key={row}>
-              {columns.map(({ label }) => (
-                <td key={label} />
-              ))}
+          {rows.map((item, row) => (
+            <tr key={row} data-cell-group={controlledMedicationGroupId(row)}>
+              <td role="button" tabIndex={0} aria-label={controlledMedicationTitle(row)}>
+                {hasControlledMedication(item) ? row + 1 : ''}
+              </td>
+              <td>{formatDateInput(item.date)}</td>
+              <td>{item.time}</td>
+              <td>{item.medication}</td>
+              <td>{item.route}</td>
+              <td>{item.prescriber}</td>
+              <td>{item.administrator}</td>
+              <td>{item.notes}</td>
             </tr>
           ))}
         </tbody>

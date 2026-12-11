@@ -238,6 +238,8 @@
 
 .controlled-medications td {
   height: 7.7mm;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .prescription-time-mark {
