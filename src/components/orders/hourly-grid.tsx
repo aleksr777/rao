@@ -53,7 +53,9 @@ export const HourlyGrid = ({ title, groups, monitoring, groupIds }: Props) => (
                 rowGroupIds?.[index]
                   ? `Основные назначения: строка ${index + 1}`
                   : groupIds?.[group] && index === 0
-                    ? ['Основные назначения', 'Назначения через дозатор', 'Назначение инфузии'][group]
+                    ? ['Основные назначения', 'Назначения через дозатор', 'Назначение инфузии'][
+                        group
+                      ]
                     : undefined
               }
             >

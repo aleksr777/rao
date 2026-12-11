@@ -74,8 +74,15 @@ it('keeps medication, route and planned hours independent and restores them on r
   fireEvent.change(route, { target: { value: 'через зонд' } });
   const times = within(dialog.getByRole('group', { name: 'Время введения' }));
   expect(times.getAllByRole('button').map((button) => button.textContent)).toEqual(
-    hours.map((hour) => hour + ':00'),
+    hours.map((hour) => (hour === '00' ? '24' : hour) + ':00'),
   );
+  expect(
+    times
+      .getAllByRole('button')
+      .filter((button) => button.dataset.frequent === 'true')
+      .map((button) => button.textContent),
+  ).toEqual(['10:00', '12:00', '14:00', '18:00', '22:00', '02:00', '06:00']);
+  fireEvent.click(times.getByRole('button', { name: '24:00' }));
   fireEvent.click(times.getByRole('button', { name: '08:00' }));
   fireEvent.click(times.getByRole('button', { name: '07:00' }));
   fireEvent.click(times.getByRole('button', { name: '08:00' }));
@@ -83,6 +90,7 @@ it('keeps medication, route and planned hours independent and restores them on r
   close();
   expect(row(0).cells[0].textContent).toContain('Препарат А через зонд');
   expect(row(0).cells[24].textContent).toBe('×');
+  expect(row(0).cells[17].textContent).toBe('×');
   expect(row(0).cells[1].textContent).toBe('');
   const other = within(await open(1));
   expect(
@@ -97,4 +105,5 @@ it('keeps medication, route and planned hours independent and restores them on r
     (restored.getByRole('textbox', { name: 'Способ введения' }) as HTMLInputElement).value,
   ).toBe('через зонд');
   expect(restored.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('true');
+  expect(restored.getByRole('button', { name: '24:00' }).getAttribute('aria-pressed')).toBe('true');
 });

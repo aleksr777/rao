@@ -5,6 +5,8 @@ import ui from '../../styles/ui';
 import { administrationRoutes, hours, type Prescription } from './prescription-model';
 import styles from './prescription-modal.module.css';
 
+const frequentHours = new Set(['10', '12', '14', '18', '22', '02', '06']);
+
 type Props = {
   row: number;
   value: Prescription;
@@ -50,6 +52,7 @@ export const PrescriptionModal = ({ row, value, onChange, onClose }: Props) => (
                 type="button"
                 className={`${selected ? ui.primaryButton : ui.secondaryButton} ${ui.compactButton}`}
                 aria-pressed={selected}
+                data-frequent={frequentHours.has(hour) || undefined}
                 onClick={() =>
                   onChange({
                     hours: selected
@@ -58,7 +61,7 @@ export const PrescriptionModal = ({ row, value, onChange, onClose }: Props) => (
                   })
                 }
               >
-                {hour}:00
+                {hour === '00' ? '24' : hour}:00
               </button>
             );
           })}

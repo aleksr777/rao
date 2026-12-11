@@ -9,6 +9,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.hours button[data-frequent='true'][aria-pressed='false'] {
+  --button-background: var(--ui-accent-soft);
+  --button-border: var(--ui-border-strong);
+  --button-hover-background: var(--ui-surface-selected);
+}
+
 @media (max-width: 420px) {
   .hours {
     grid-template-columns: repeat(4, minmax(0, 1fr));

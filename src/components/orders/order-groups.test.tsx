@@ -37,7 +37,9 @@ it('opens a modal with the screenshot title for each of the nine groups', () => 
     expect(element, group).not.toBeNull();
     fireEvent.click(element!);
     expect(
-      screen.getByRole('dialog', { name: group === 'prescriptions' ? `${title}: строка 1` : title }),
+      screen.getByRole('dialog', {
+        name: group === 'prescriptions' ? `${title}: строка 1` : title,
+      }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
     expect(screen.queryByRole('dialog')).toBeNull();
