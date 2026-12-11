@@ -30,7 +30,9 @@ const restoreRecipient = (recipient: CurrentRecipient | null) => {
 
 export const useOrderWorkspace = (enabled: boolean) => {
   const [cached] = useState(readCurrent);
-  const [state, setState] = useState(() => cached ?? readLegacyOrderWorkspace(readCurrentRecipient()));
+  const [state, setState] = useState(
+    () => cached ?? readLegacyOrderWorkspace(readCurrentRecipient()),
+  );
   const supported = typeof Worker !== 'undefined';
   const [ready, setReady] = useState(Boolean(cached) || !supported || !enabled);
   const [error, setError] = useState('');

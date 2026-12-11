@@ -61,7 +61,9 @@ it('opens a single blank portrait diary by default and switches to three landsca
   }
   expect(print).toHaveBeenCalledTimes(3);
   expect(printedLayouts).toEqual(['true', 'true', 'true']);
-  expect((screen.getByRole('button', { name: 'Сохранить' }) as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByRole('button', { name: 'Сохранить' }) as HTMLButtonElement).disabled).toBe(
+    true,
+  );
   expect(screen.queryByRole('button', { name: 'Очистить бланк' })).toBeNull();
 });
 

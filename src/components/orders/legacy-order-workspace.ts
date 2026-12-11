@@ -1,7 +1,10 @@
 import type { CurrentRecipient } from '../../storage/repositories/current-recipient';
 import { isStringRecord, readSessionState } from '../workspace-session/use-session-state';
 import { isPrescriptionDrafts, type Prescription } from './prescription-model';
-import { isControlledMedicationDrafts, type ControlledMedication } from './controlled-medication-model';
+import {
+  isControlledMedicationDrafts,
+  type ControlledMedication,
+} from './controlled-medication-model';
 import {
   emptyOrderForm,
   emptyOrderWorkspace,

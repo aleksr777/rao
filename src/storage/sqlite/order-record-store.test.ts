@@ -19,15 +19,21 @@ beforeEach(() => {
   state.db = new sqlite3.oo1.DB(':memory:');
   initializeSchema(state.db);
 });
-afterEach(() => state.db?.close());
+afterEach(() => {
+  state.db?.close();
+  vi.restoreAllMocks();
+});
 
 it('upserts by patient and date and restores the most recently saved form', async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(1000);
   const first = emptyOrderForm(null, '2026-12-11');
   first.patient.fullName = 'Тестовый пациент';
   first.patient.medicalRecordNumber = '123';
   await saveOrderRecord({ recipient: null, form: first });
   const second = { ...first, patient: { ...first.patient, date: '2026-12-12' } };
+  vi.mocked(Date.now).mockReturnValue(2000);
   await saveOrderRecord({ recipient: null, form: second });
+  vi.mocked(Date.now).mockReturnValue(3000);
   first.patient.diagnosis = 'Уточнённый диагноз';
   await saveOrderRecord({ recipient: null, form: first });
   const restored = await loadOrderWorkspace();

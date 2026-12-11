@@ -2,7 +2,10 @@ import type { CurrentRecipient } from '../../storage/repositories/current-recipi
 import { readLegacyOrderWorkspace } from './legacy-order-workspace';
 import { patientKey, selectOrderRecipient, type OrderWorkspace } from './order-workspace-model';
 
-export const switchOrderRecipient = (current: OrderWorkspace, recipient: CurrentRecipient | null) => {
+export const switchOrderRecipient = (
+  current: OrderWorkspace,
+  recipient: CurrentRecipient | null,
+) => {
   if (current.recipient?.id === recipient?.id) return { ...current, recipient };
   const key = patientKey(recipient);
   if (Object.prototype.hasOwnProperty.call(current.dates, key))

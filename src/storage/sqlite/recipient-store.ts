@@ -131,8 +131,7 @@ export const updateRecipient = async (id: number, values: ProtocolValuesRecord) 
     },
   });
 
-  // Saved forms are historical snapshots. Current forms receive profile updates
-  // through current-recipient.ts and are saved as new records when changed.
+  // Saved forms retain historical snapshots.
   return getRecipient(db, id);
 };
 export const removeRecipient = async (id: number) => {
