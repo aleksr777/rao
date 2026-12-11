@@ -89,8 +89,8 @@ it('keeps medication, route and planned hours independent and restores them on r
   expect(times.getByRole('button', { name: '08:00' }).getAttribute('aria-pressed')).toBe('false');
   close();
   expect(row(0).cells[0].textContent).toContain('Препарат А через зонд');
-  expect(row(0).cells[24].textContent).toBe('×');
-  expect(row(0).cells[17].textContent).toBe('×');
+  expect(row(0).cells[24].textContent).toBe('н');
+  expect(row(0).cells[17].textContent).toBe('н');
   expect(row(0).cells[1].textContent).toBe('');
   const other = within(await open(1));
   expect(

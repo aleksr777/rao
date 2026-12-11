@@ -65,7 +65,7 @@ export const HourlyGrid = ({ title, groups, monitoring, groupIds }: Props) => (
               <td key={hour}>
                 {rowHours?.[index]?.includes(hour) && (
                   <span className="prescription-time-mark" aria-label="Запланировано">
-                    ×
+                    н
                   </span>
                 )}
               </td>
