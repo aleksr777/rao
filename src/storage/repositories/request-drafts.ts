@@ -2,9 +2,9 @@ import { saveBloodRequestRecord } from './recipients';
 import { hasDocumentContent } from '../../domain/document-content';
 
 export const REQUEST_DRAFTS = [
-  { storageKey: 'blood:component-request-direction-draft', kind: 'component-request' },
+  { storageKey: 'rao:component-request-direction-draft', kind: 'component-request' },
   {
-    storageKey: 'blood:individual-selection-direction-draft',
+    storageKey: 'rao:individual-selection-direction-draft',
     kind: 'individual-selection-direction',
   },
 ] as const;

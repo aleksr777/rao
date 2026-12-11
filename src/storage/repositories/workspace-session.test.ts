@@ -9,21 +9,21 @@ vi.mock('../sqlite/database-client', () => ({
 }));
 
 const now = new Date('2026-10-24T10:00:00Z').getTime();
-const pendingKey = 'blood:workspace-reset-pending';
+const pendingKey = 'rao:workspace-reset-pending';
 const workingKeys = [
-  'blood:current-recipient',
-  'blood:current-indications',
-  'blood:component-request-direction-draft',
-  'blood:component-request-direction-draft:saved-record-id',
-  'blood:individual-selection-direction-draft',
-  'blood:individual-selection-direction-draft:saved-record-id',
+  'rao:current-recipient',
+  'rao:current-indications',
+  'rao:component-request-direction-draft',
+  'rao:component-request-direction-draft:saved-record-id',
+  'rao:individual-selection-direction-draft',
+  'rao:individual-selection-direction-draft:saved-record-id',
 ];
 const sessionKeys = [
-  'blood:protocol-open-window',
-  'blood:protocol-open-record',
-  'blood:registration-open-record',
-  'blood:component-request-open-record',
-  'blood:individual-selection-direction-open-record',
+  'rao:protocol-open-window',
+  'rao:protocol-open-record',
+  'rao:registration-open-record',
+  'rao:component-request-open-record',
+  'rao:individual-selection-direction-open-record',
 ];
 
 beforeEach(() => {
@@ -34,7 +34,7 @@ beforeEach(() => {
   sessionStorage.clear();
   workingKeys.forEach((key) => localStorage.setItem(key, 'draft'));
   sessionKeys.forEach((key) => sessionStorage.setItem(key, 'pending'));
-  localStorage.setItem('blood:reagent-defaults', '{"reagentAntiASeries":"123"}');
+  localStorage.setItem('rao:reagent-defaults', '{"reagentAntiASeries":"123"}');
   localStorage.setItem('unrelated', 'keep');
 });
 afterEach(() => vi.useRealTimers());
@@ -57,7 +57,7 @@ describe('workspace inactivity reset', () => {
     expect(database.resetWorkingDrafts).toHaveBeenCalledTimes(1);
     workingKeys.forEach((key) => expect(localStorage.getItem(key)).toBeNull());
     sessionKeys.forEach((key) => expect(sessionStorage.getItem(key)).toBeNull());
-    expect(localStorage.getItem('blood:reagent-defaults')).toBe('{"reagentAntiASeries":"123"}');
+    expect(localStorage.getItem('rao:reagent-defaults')).toBe('{"reagentAntiASeries":"123"}');
     expect(localStorage.getItem('unrelated')).toBe('keep');
     expect(localStorage.getItem(pendingKey)).toBeNull();
     expect(localStorage.getItem(WORKSPACE_ACTIVITY_KEY)).toBe(String(now));

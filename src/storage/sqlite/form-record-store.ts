@@ -66,7 +66,7 @@ export const storeFormRecord = (
   const selected =
     recordId === undefined ? undefined : candidates.find(({ row }) => Number(row.id) === recordId);
   if (recordId !== undefined && !selected) {
-    throw new Error('Сохранённый бланк удалён или относится к другому реципиенту.');
+    throw new Error('Сохранённый бланк удалён или относится к другому пациенту.');
   }
   if (selected) values = preserveSavedRecipientIdentity(selected.values, values);
   const contentKey = getFormContentKey(values);
@@ -83,7 +83,7 @@ export const storeFormRecord = (
     )
   ) {
     throw new Error(
-      'У реципиента уже есть другой бланк с такими данными или номером гемакона. Изменения не сохранены.',
+      'У пациента уже есть другой бланк с такими данными или номером гемакона. Изменения не сохранены.',
     );
   }
   const matchingUnit =

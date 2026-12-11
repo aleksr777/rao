@@ -13,10 +13,10 @@ vi.mock('../modal/use-modal-auto-height', () => ({ useModalAutoHeight: () => und
 
 const WorkingForm = () => {
   const [draft] = useState(
-    () => localStorage.getItem('blood:component-request-direction-draft') ?? '',
+    () => localStorage.getItem('rao:component-request-direction-draft') ?? '',
   );
   useEffect(() => {
-    localStorage.setItem('blood:component-request-direction-draft', draft);
+    localStorage.setItem('rao:component-request-direction-draft', draft);
     return mocks.unmount;
   }, [draft]);
   return <input aria-label="Бланк" defaultValue={draft} />;
@@ -57,7 +57,7 @@ afterEach(() => {
 
 describe('workspace session gate', () => {
   it('clears expired storage before mounting any form, including in StrictMode', async () => {
-    localStorage.setItem('blood:component-request-direction-draft', 'stale');
+    localStorage.setItem('rao:component-request-direction-draft', 'stale');
     localStorage.setItem(WORKSPACE_ACTIVITY_KEY, String(Date.now() - WORKSPACE_INACTIVITY_MS - 1));
     let finish!: () => void;
     mocks.reset.mockReturnValue(
@@ -66,6 +66,7 @@ describe('workspace session gate', () => {
       }),
     );
     renderApp();
+    expect(screen.getByRole('status', { name: 'Открываем рабочие бланки.' }).textContent).toBe('');
     expect(screen.queryByRole('textbox')).toBeNull();
     await waitFor(() => expect(mocks.reset).toHaveBeenCalledTimes(1));
     await act(async () => finish());
@@ -75,7 +76,7 @@ describe('workspace session gate', () => {
   it('unmounts the old editor before resetting and remounts an empty editor on resume', async () => {
     const now = Date.now();
     const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
-    localStorage.setItem('blood:component-request-direction-draft', 'stale');
+    localStorage.setItem('rao:component-request-direction-draft', 'stale');
     renderApp();
     expect(((await screen.findByRole('textbox')) as HTMLInputElement).value).toBe('stale');
     mocks.unmount.mockClear();

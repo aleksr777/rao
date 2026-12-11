@@ -3,9 +3,10 @@ import { loadProtocolDraft, saveProtocolDraft } from './protocol-draft';
 import { loadRegistrationDraft, saveRegistrationDraft } from './registration-draft';
 import { clearRecipientLinkedValues } from './recipient-linked-values';
 import { runRecipientOperation } from './recipient-operation-queue';
+import { clearRecipientProtocolDraft } from './recipient-protocol-draft';
 
-const COMPONENT_REQUEST_STORAGE_KEY = 'blood:component-request-direction-draft';
-const INDIVIDUAL_SELECTION_STORAGE_KEY = 'blood:individual-selection-direction-draft';
+const COMPONENT_REQUEST_STORAGE_KEY = 'rao:component-request-direction-draft';
+const INDIVIDUAL_SELECTION_STORAGE_KEY = 'rao:individual-selection-direction-draft';
 
 const requestRecipientFields = [
   'sourceRecipientId',
@@ -63,7 +64,7 @@ const clearStoredRequestDraft = (
     window.localStorage.setItem(storageKey, JSON.stringify(cleared));
     window.localStorage.removeItem(`${storageKey}:saved-record-id`);
   } catch (error) {
-    console.error('Не удалось очистить текущий бланк удалённого реципиента:', error);
+    console.error('Не удалось очистить текущий бланк удалённого пациента:', error);
   }
 };
 
@@ -101,6 +102,7 @@ const clearRecipientFromCurrentForms = async (recipientId: number) => {
   );
 
   clearCurrentRecipientIfMatches(recipientId);
+  clearRecipientProtocolDraft(recipientId);
 
   return {
     protocolLinked,

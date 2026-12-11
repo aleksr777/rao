@@ -4,7 +4,7 @@ import { hasDocumentContent, type DocumentContentKind } from './document-content
 const profile = {
   recipientId: '42',
   sourceRecipientId: '42',
-  recipientName: 'Тестовый реципиент',
+  recipientName: 'Тестовый пациент',
   recipientBirthDate: '2000-01-01',
   recipientAge: '26 лет',
   recipientSex: 'Женский',
@@ -16,7 +16,9 @@ const profile = {
   recipientAboRh: 'A(II) Rh(+)',
   recipientPhenotype: 'C+ c+',
   recipientPregnanciesCount: '0',
+  recipientPregnanciesCountQuantity: '3',
   recipientBirthsCount: 'Не известно',
+  recipientBirthsCountQuantity: '2',
   alloimmuneAntibodyStatus: 'none',
   previousTransfusionsStatus: 'had',
   previousTransfusions: 'Переливания в анамнезе',

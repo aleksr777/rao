@@ -33,7 +33,7 @@ type ExaminationProps = CommonProps & {
 export const RecipientExaminationSection = ({
   values,
   onChange,
-  title = 'Данные медицинского обследования реципиента',
+  title = 'Данные медицинского обследования пациента',
   showTitle = true,
   showAlloimmuneAntibodies = true,
 }: ExaminationProps) => (
@@ -49,6 +49,7 @@ export const RecipientExaminationSection = ({
 type HistoryProps = CommonProps & {
   applyDefaults?: boolean;
   previousTransfusionSuggestion?: string;
+  previousTransfusionSuggestionReady?: boolean;
   showObstetricHistory?: boolean;
   showTransfusionHistory?: boolean;
 };
@@ -59,15 +60,17 @@ export const RecipientHistorySection = ({
   showTitle = true,
   applyDefaults = true,
   previousTransfusionSuggestion,
+  previousTransfusionSuggestionReady,
   showObstetricHistory = true,
   showTransfusionHistory = true,
 }: HistoryProps) => (
-  <InputSection title="Анамнез реципиента" showTitle={showTitle}>
+  <InputSection title="Анамнез пациента" showTitle={showTitle}>
     <RecipientHistoryFields
       values={values}
       onChange={onChange}
       applyDefaults={applyDefaults}
       previousTransfusionSuggestion={previousTransfusionSuggestion}
+      previousTransfusionSuggestionReady={previousTransfusionSuggestionReady}
       showObstetricHistory={showObstetricHistory}
       showTransfusionHistory={showTransfusionHistory}
     />

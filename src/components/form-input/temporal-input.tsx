@@ -1,99 +1,114 @@
-import { forwardRef, useImperativeHandle, useRef, type ComponentPropsWithoutRef } from 'react';
-import { TimePicker } from './time-picker';
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { browserInputHintsOff } from './browser-input-hints';
+import { handleSeparatorKey, nextCaretPosition } from './temporal-input-edit';
+import { TemporalInputAccessories, type TemporalInputProps } from './temporal-input-controls';
+import {
+  formatDateInput,
+  formatTemporalDraft,
+  parseDateInput,
+  parseTimeInput,
+} from './temporal-value';
 import styles from './temporal-input.module.css';
 
-type Props = Omit<ComponentPropsWithoutRef<'input'>, 'type'> & { type: 'date' | 'time' };
-
-export const TemporalInput = forwardRef<HTMLInputElement, Props>(
-  ({ type, readOnly, disabled, ...props }, ref) => {
+export const TemporalInput = forwardRef<HTMLInputElement, TemporalInputProps>(
+  (
+    {
+      type,
+      value,
+      defaultValue,
+      onValueChange,
+      showToday,
+      readOnly,
+      disabled,
+      onFocus,
+      onBlur,
+      onKeyDown,
+      ...props
+    },
+    ref,
+  ) => {
     const inputRef = useRef<HTMLInputElement>(null);
+    const pendingCaret = useRef<number | null>(null);
+    const [localValue, setLocalValue] = useState(String(defaultValue ?? ''));
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState('');
+    const committed = value === undefined ? localValue : String(value);
+    const display = type === 'date' ? formatDateInput(committed) : committed;
     useImperativeHandle(ref, () => inputRef.current!, []);
 
-    const updateValue = (value: string) => {
-      const input = inputRef.current;
-      if (!input || input.disabled || input.readOnly || input.value === value) return;
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-      setter?.call(input, value);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+    useLayoutEffect(() => {
+      if (pendingCaret.current === null) return;
+      inputRef.current?.setSelectionRange(pendingCaret.current, pendingCaret.current);
+      pendingCaret.current = null;
+    }, [draft]);
+
+    const publish = (next: string) => {
+      if (disabled || readOnly || next === committed) return;
+      if (value === undefined) setLocalValue(next);
+      onValueChange?.(next);
     };
 
-    const clear = () => {
-      const input = inputRef.current;
-      if (!input || input.disabled || input.readOnly) return;
-      updateValue('');
-      input.focus();
+    const choose = (next: string) => {
+      setDraft(type === 'date' ? formatDateInput(next) : next);
+      publish(next);
+    };
+
+    const edit = (raw: string, caret: number) => {
+      const next = formatTemporalDraft(type, raw);
+      pendingCaret.current = nextCaretPosition(raw, caret, next);
+      setDraft(next);
+      const parsed = type === 'date' ? parseDateInput(next) : parseTimeInput(next);
+      if (parsed !== null) publish(parsed);
     };
 
     return (
       <span className={`${styles.control} ${type === 'time' ? styles.timeControl : ''}`}>
         <input
           {...props}
+          {...browserInputHintsOff}
           ref={inputRef}
-          type={type}
-          className={[props.className, type === 'time' ? styles.time : styles.date]
-            .filter(Boolean)
-            .join(' ')}
+          type="text"
+          spellCheck={false}
+          inputMode="numeric"
+          placeholder={type === 'date' ? '--.--.----' : '--:--'}
+          maxLength={type === 'date' ? 10 : 5}
+          className={props.className}
+          value={editing ? draft : display}
           readOnly={readOnly}
           disabled={disabled}
+          onFocus={(event) => {
+            setDraft(display);
+            setEditing(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setEditing(false);
+            onBlur?.(event);
+          }}
+          onChange={(event) => {
+            edit(event.target.value, event.target.selectionStart ?? event.target.value.length);
+          }}
           onKeyDown={(event) => {
-            if (
-              type === 'time' &&
-              ((event.altKey && event.key === 'ArrowDown') || event.key === 'F4')
-            ) {
-              event.preventDefault();
+            handleSeparatorKey(event, type, edit);
+            if (event.key === 'Escape') {
+              setEditing(false);
+              event.currentTarget.blur();
             }
-            props.onKeyDown?.(event);
+            onKeyDown?.(event);
           }}
         />
-        {type === 'date' && !readOnly && (
-          <button
-            type="button"
-            className={styles.picker}
-            aria-label="Выбрать дату"
-            title="Выбрать дату"
-            disabled={disabled}
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              const input = inputRef.current;
-              if (input?.showPicker) input.showPicker();
-              else input?.focus();
-            }}
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            >
-              <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-              <path d="M7.5 3v4M16.5 3v4M3.5 10h17" strokeLinecap="round" />
-            </svg>
-          </button>
-        )}
-        {type === 'time' && !readOnly && (
-          <TimePicker
-            disabled={disabled}
-            getValue={() => inputRef.current?.value ?? ''}
-            onChange={updateValue}
-          />
-        )}
         {!readOnly && (
-          <button
-            type="button"
-            className={styles.clear}
-            aria-label={type === 'date' ? 'Очистить дату' : 'Очистить время'}
-            title={type === 'date' ? 'Очистить дату' : 'Очистить время'}
+          <TemporalInputAccessories
+            type={type}
             disabled={disabled}
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              clear();
+            value={committed}
+            showToday={showToday}
+            onChange={choose}
+            onClear={() => {
+              inputRef.current?.focus();
+              choose('');
             }}
-          >
-            <span aria-hidden="true">×</span>
-          </button>
+          />
         )}
       </span>
     );

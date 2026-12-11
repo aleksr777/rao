@@ -1,0 +1,86 @@
+.modal {
+  --modal-width: 62rem;
+}
+
+.tables {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.section {
+  min-width: 0;
+}
+
+.section h3 {
+  margin: 0 0 0.6rem;
+  font-size: var(--ui-font-section);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 50rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--ui-surface);
+}
+
+.labelColumn {
+  width: 32%;
+}
+
+.table th,
+.table td {
+  border: 1px solid var(--ui-border);
+  padding: 0.2rem 0.35rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table th {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.table th span {
+  padding-left: 0.4rem;
+}
+
+.table tr:nth-child(-n + 2) {
+  background: var(--ui-surface-soft);
+}
+
+.table .markCell {
+  padding: 0;
+  cursor: pointer;
+}
+
+.mark {
+  display: block;
+  width: 100%;
+  min-height: 1.65rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ui-accent-hover);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mark:hover,
+.mark:focus-visible {
+  background: var(--ui-surface-hover);
+}
+
+.mark[aria-pressed='true'] {
+  background: var(--ui-accent-soft);
+}
+
+.mark:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}

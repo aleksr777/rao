@@ -54,7 +54,8 @@ describe('application startup', () => {
     });
     initialize.mockReturnValue(opening);
     renderApp();
-    expect(screen.getByRole('status').textContent).toContain('Открываем');
+    const loading = screen.getByRole('status', { name: /Открываем приложение/ });
+    expect(loading.textContent).toBe('');
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(localStorage.getItem('draft')).toBeNull();
     await act(async () => finish());
@@ -99,5 +100,19 @@ describe('application startup', () => {
     initialize.mockResolvedValue(undefined);
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
     expect(await screen.findByRole('textbox')).toBeTruthy();
+  });
+
+  it('explains an old OPFS implementation without offering a useless retry', async () => {
+    initialize.mockRejectedValue(
+      new DatabaseError('Обновите браузер. Не очищайте данные сайта.', 'unsupported-opfs'),
+    );
+    localStorage.setItem('draft', 'saved');
+    renderApp();
+
+    await screen.findByRole('dialog', { name: 'Браузер не поддерживается' });
+    expect(screen.getByText('Обновите браузер. Не очищайте данные сайта.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Повторить' })).toBeNull();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(localStorage.getItem('draft')).toBe('saved');
   });
 });

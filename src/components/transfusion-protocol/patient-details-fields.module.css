@@ -3,10 +3,32 @@
   grid-column: 1 / -1;
 }
 
-.grid {
+.grid,
+.patientFields {
   display: grid;
   grid-template-columns: 13rem 13rem minmax(0, 1fr);
   gap: 0.9rem 1.1rem;
+}
+
+.patientFields {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.patientFields:disabled {
+  opacity: 0.65;
+}
+
+.selectionNotice {
+  composes: ui-notice from global;
+  --notice-background: var(--ui-surface-soft);
+  --notice-text: var(--ui-text-strong);
+
+  margin: 0 0 0.85rem;
+  border-left-color: var(--ui-accent);
 }
 
 .grid label {
@@ -38,6 +60,26 @@
 
 .sex {
   grid-column: 1 / 3;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.sexOptions {
+  display: flex;
+  min-height: var(--control-height);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.grid .sexOption {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
 }
 
 .details {
@@ -46,9 +88,54 @@
   gap: 0.9rem 1.1rem;
 }
 
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  margin: 0 0 1rem;
+}
+
+.summaryItem {
+  min-width: 0;
+  border-bottom: 1px solid var(--ui-border);
+  padding: 0.65rem 0;
+}
+
+.summaryWide {
+  grid-column: 1 / -1;
+}
+
+.summaryItem dt {
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-small);
+}
+
+.summaryItem dd {
+  margin: 0.2rem 0 0;
+  color: var(--ui-text-strong);
+  font-size: var(--ui-font-control);
+  font-weight: 600;
+  line-height: var(--ui-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.summaryItem:first-child {
+  border-radius: var(--control-radius);
+  border: 0;
+  background: var(--ui-surface-soft);
+  padding: 0.65rem 0.85rem;
+}
+
+.summaryItem:first-child dd {
+  font-size: var(--ui-font-section);
+}
+
 @media (max-width: 680px) {
   .grid,
-  .details {
+  .patientFields,
+  .details,
+  .summary {
     grid-template-columns: 1fr;
   }
 

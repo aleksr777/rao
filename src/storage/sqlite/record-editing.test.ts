@@ -24,7 +24,7 @@ const state = vi.hoisted(() => ({ db: null as Database | null }));
 vi.mock('./database', () => ({ getDatabase: async () => state.db }));
 const values = {
   ...completeProtocolDates,
-  recipientName: 'Реципиент',
+  recipientName: 'Пациент',
   medicalRecordNumber: 'Исходная карта',
   recipientBirthDate: '1980-01-02',
   recipientAge: '40 лет',
@@ -119,9 +119,9 @@ it.each(forms)('editing a deleted $kind never recreates the document', async (fo
 
 it.each(forms)('rejects moving a $kind record to a different recipient', async (form) => {
   const first = await createRecipient(values.recipientName);
-  const second = await createRecipient('Другой реципиент');
+  const second = await createRecipient('Другой пациент');
   const original = await form.save(first.id, values);
-  await expect(form.save(second.id, values, original.id)).rejects.toThrow('другому реципиенту');
+  await expect(form.save(second.id, values, original.id)).rejects.toThrow('другому пациенту');
   expect(await form.list(first.id)).toEqual([original]);
   expect(await form.list(second.id)).toEqual([]);
 });

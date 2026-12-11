@@ -58,7 +58,7 @@ export const saveBloodRequestRecord = async ({
     throw new Error('Неизвестный тип заявки или направления.');
   }
   if (!Number.isSafeInteger(recipientId) || recipientId <= 0) {
-    throw new Error('Выберите реципиента перед сохранением бланка.');
+    throw new Error('Выберите пациента перед сохранением бланка.');
   }
 
   const db = await getDatabase();
@@ -70,7 +70,7 @@ export const saveBloodRequestRecord = async ({
       returnValue: 'resultRows',
     }) as Array<{ id: number }>;
     if (!recipients.length) {
-      throw new Error('Выбранная карточка реципиента удалена. Выберите пациента заново.');
+      throw new Error('Выбранная карточка пациента удалена. Выберите пациента заново.');
     }
     return mapRecord(storeFormRecord(db, { recipientId, kind, values, recordId }));
   });

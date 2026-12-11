@@ -1,6 +1,6 @@
 import type { Database, Sqlite3Static } from '@sqlite.org/sqlite-wasm';
 
-const LEGACY_DATABASE_FILE = '/blood.sqlite3';
+const LEGACY_DATABASE_FILE = '/rao.sqlite3';
 
 type LegacyDepartment = {
   name: string;

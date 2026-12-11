@@ -14,7 +14,7 @@ export const upsertRecipient = (
   recipientId: number | null,
 ) => {
   const fullName = normalizeName(values.recipientName ?? '');
-  if (!fullName) throw new Error('Укажите ФИО реципиента.');
+  if (!fullName) throw new Error('Укажите ФИО пациента.');
 
   const now = Date.now();
   const baseBind = {
@@ -31,7 +31,7 @@ export const upsertRecipient = (
       returnValue: 'resultRows',
     }) as Array<{ id: number; profileJson: string }>;
     if (!existing[0])
-      throw new Error('Выбранная карточка реципиента удалена. Выберите пациента заново.');
+      throw new Error('Выбранная карточка пациента удалена. Выберите пациента заново.');
 
     const profile = mergeProfileValues(parseValues(existing[0].profileJson), values);
 

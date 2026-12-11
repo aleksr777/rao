@@ -2,12 +2,12 @@ import { initializeSchema } from './database-schema';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { migrateLegacyOpfsDepartments } from './legacy-opfs-migration';
 import { migrateRecipientNameConstraint } from './recipient-name-migration';
-import { DatabaseError } from './database-errors';
+import { DatabaseError, describeDatabaseError } from './database-errors';
 import type { DatabaseStartupReporter } from './database-startup';
 import { migrateSharedSavedOptions } from './shared-saved-options-migration';
+import { activateLegacyDatabase, openBrowserDatabase } from './browser-database';
 
-const DATABASE_FILE = '/blood.sqlite3';
-const DATABASE_OWNER_LOCK = 'blood-opfs-sahpool-owner';
+const DATABASE_OWNER_LOCK = 'rao-opfs-sahpool-owner';
 
 type LockManagerLike = {
   request: <T>(
@@ -58,24 +58,6 @@ const acquireDatabaseOwnerLock = () => {
   return ownerLockPromise;
 };
 
-const describeDatabaseError = (error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-
-  if (
-    message.includes('createSyncAccessHandle') ||
-    message.includes('another open Access Handle') ||
-    message.includes('Writable stream associated with the same file')
-  ) {
-    return new DatabaseError(
-      'Локальная база данных занята другой вкладкой или старой версией приложения. ' +
-        'Закройте все вкладки с приложением, откройте его снова и повторите действие.',
-      'database-in-use',
-    );
-  }
-
-  return error instanceof Error ? error : new Error(message);
-};
-
 const openDatabase = async (onProgress?: DatabaseStartupReporter) => {
   try {
     onProgress?.('ownership');
@@ -84,12 +66,7 @@ const openDatabase = async (onProgress?: DatabaseStartupReporter) => {
     onProgress?.('sqlite');
     const sqlite3 = await sqlite3InitModule();
     onProgress?.('storage');
-    const pool = await sqlite3.installOpfsSAHPoolVfs({
-      initialCapacity: 6,
-      name: 'blood-opfs-sahpool',
-      directory: '/blood-opfs-sahpool',
-    });
-    const db = new pool.OpfsSAHPoolDb(DATABASE_FILE);
+    const { db, legacy } = await openBrowserDatabase(sqlite3);
 
     onProgress?.('schema');
     initializeSchema(db);
@@ -98,7 +75,8 @@ const openDatabase = async (onProgress?: DatabaseStartupReporter) => {
     migrateRecipientNameConstraint(db);
 
     onProgress?.('migration');
-    await migrateLegacyOpfsDepartments(sqlite3, db);
+    if (!legacy) await migrateLegacyOpfsDepartments(sqlite3, db);
+    if (legacy) await activateLegacyDatabase(sqlite3, db);
     return db;
   } catch (error) {
     throw describeDatabaseError(error);

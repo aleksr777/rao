@@ -4,7 +4,7 @@ import { REAGENTS, REAGENT_DEFAULT_FIELDS } from '../../domain/reagents';
 
 export { REAGENTS } from '../../domain/reagents';
 
-const STORAGE_KEY = 'blood:reagent-defaults';
+const STORAGE_KEY = 'rao:reagent-defaults';
 
 const fieldSet = new Set<string>(REAGENT_DEFAULT_FIELDS);
 

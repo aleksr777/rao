@@ -1,50 +1,33 @@
-import {
-  createContext,
-  useContext,
-  useRef,
-  type ComponentPropsWithoutRef,
-  type PropsWithChildren,
-} from 'react';
+import { useRef, type PropsWithChildren, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import ui from '../../styles/ui';
 import styles from './modal.module.css';
 import { useModalAutoHeight } from './use-modal-auto-height';
 import { useModalBehavior } from './use-modal-behavior';
 
-const ModalCloseContext = createContext<(() => void) | null>(null);
-
-export const ModalDismissButton = ({ onClick, ...props }: ComponentPropsWithoutRef<'button'>) => {
-  const requestClose = useContext(ModalCloseContext);
-  return (
-    <button
-      type="button"
-      {...props}
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) requestClose?.();
-      }}
-    />
-  );
-};
-
 const Modal = ({
   title,
   onClose,
+  onDone,
   children,
   className = '',
   dismissible = true,
+  showCancel = false,
+  footerAction,
 }: PropsWithChildren<{
   title: string;
   onClose: () => void;
+  onDone?: () => void;
   className?: string;
   dismissible?: boolean;
+  showCancel?: boolean;
+  footerAction?: ReactNode;
 }>) => {
-  const { ref, label, state, requestClose, requestPointerClose } = useModalBehavior(
-    onClose,
-    dismissible,
-  );
+  const { ref, label, state, requestClose } = useModalBehavior(onClose, dismissible);
   const contentRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  useModalAutoHeight(ref, contentRef, headerRef);
+  const footerRef = useRef<HTMLDivElement>(null);
+  useModalAutoHeight(ref, contentRef, { headerRef, footerRef });
 
   return createPortal(
     <dialog
@@ -57,32 +40,40 @@ const Modal = ({
         event.preventDefault();
         requestClose();
       }}
-      onClick={(event) => {
-        if (event.target === ref.current) requestPointerClose();
-      }}
     >
-      <ModalCloseContext.Provider value={requestClose}>
-        <div ref={headerRef} className={styles.header}>
-          {dismissible && (
-            <button
-              type="button"
-              className={styles.close}
-              aria-label="Close modal"
-              onClick={requestPointerClose}
-            >
-              ×
+      <div ref={headerRef} className={styles.header}>
+        {dismissible && (
+          <button
+            type="button"
+            className={styles.close}
+            aria-label="Закрыть"
+            onClick={requestClose}
+          >
+            ×
+          </button>
+        )}
+        <h2 className={styles.title} id={label}>
+          {title}
+        </h2>
+      </div>
+      <div className={styles.viewport} data-modal-scroll-viewport>
+        <div ref={contentRef} className={styles.content}>
+          {children}
+        </div>
+      </div>
+      {dismissible && (
+        <div ref={footerRef} className={styles.footer}>
+          {footerAction}
+          {showCancel && (
+            <button type="button" className={ui.secondaryButton} onClick={requestClose}>
+              Отмена
             </button>
           )}
-          <h2 className={styles.title} id={label}>
-            {title}
-          </h2>
+          <button type="button" className={ui.primaryButton} onClick={onDone ?? requestClose}>
+            Готово
+          </button>
         </div>
-        <div className={styles.viewport} data-modal-scroll-viewport>
-          <div ref={contentRef} className={styles.content}>
-            {children}
-          </div>
-        </div>
-      </ModalCloseContext.Provider>
+      )}
     </dialog>,
     document.body,
   );

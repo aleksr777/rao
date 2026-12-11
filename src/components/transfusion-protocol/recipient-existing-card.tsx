@@ -1,3 +1,4 @@
+import { RecipientActionButton, type RecipientMatchAction } from './recipient-action-button';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
 import { formatAlloimmuneAntibodies, formatRecipientAntigens } from './recipient-examination-model';
 import styles from './recipient-field.module.css';
@@ -13,7 +14,7 @@ const TEXT_DETAILS = [
 type Props = {
   recipient: RecipientRecord;
   expanded: boolean;
-  actionLabel: string;
+  action: RecipientMatchAction;
   disabled?: boolean;
   onToggle: () => void;
   onUse: () => void;
@@ -22,7 +23,7 @@ type Props = {
 export const RecipientExistingCard = ({
   recipient,
   expanded,
-  actionLabel,
+  action,
   disabled = false,
   onToggle,
   onUse,
@@ -49,7 +50,7 @@ export const RecipientExistingCard = ({
       {expanded && (
         <div className={styles.existingDetails}>
           {details.length === 0 ? (
-            <div className={styles.empty}>Сохранённых данных реципиента пока нет.</div>
+            <div className={styles.empty}>Сохранённых данных пациента пока нет.</div>
           ) : (
             details.map(({ name, label, value }) => (
               <div key={name} className={styles.existingDetail}>
@@ -65,9 +66,7 @@ export const RecipientExistingCard = ({
         <button type="button" className={styles.secondary} disabled={disabled} onClick={onToggle}>
           {expanded ? 'Скрыть данные' : 'Посмотреть данные'}
         </button>
-        <button type="button" className={styles.primary} disabled={disabled} onClick={onUse}>
-          {actionLabel}
-        </button>
+        <RecipientActionButton action={action} disabled={disabled} onClick={onUse} />
       </div>
     </div>
   );

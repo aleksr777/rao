@@ -11,14 +11,16 @@ const listFiles = (directory, prefix = '') =>
     return entry.isDirectory() ? listFiles(join(directory, entry.name), `${path}/`) : [path];
   });
 
-const files = listFiles(dist).filter((file) => file !== 'sw.js').sort();
+const files = listFiles(dist)
+  .filter((file) => file !== 'sw.js')
+  .sort();
 const digest = createHash('sha256');
 for (const file of files) {
   digest.update(file);
   digest.update(readFileSync(join(dist, file)));
 }
 
-const cacheName = `blood-static-${digest.digest('hex').slice(0, 16)}`;
+const cacheName = `rao-static-${digest.digest('hex').slice(0, 16)}`;
 const paths = ['./', ...files.filter((file) => file !== 'index.html')];
 const worker = readFileSync(join(root, 'scripts/offline-worker.mjs'), 'utf8');
 writeFileSync(

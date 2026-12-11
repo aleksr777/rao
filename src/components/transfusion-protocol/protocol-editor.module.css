@@ -25,11 +25,6 @@
   margin: 0;
   border: 0;
   padding: 0;
-  transition: opacity var(--ui-motion-fast) ease;
-}
-
-.componentDependentFields:disabled {
-  opacity: 0.58;
 }
 
 .fieldLabel {
@@ -78,30 +73,35 @@
   }
 }
 
-.departmentField {
+.dropdownField {
   position: relative;
   min-width: 0;
 }
 
-.departmentControl {
+.dropdownTextControl {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.departmentControl > input {
+.dropdownTextControl > input {
   min-width: 0;
+  border-radius: var(--control-radius) 0 0 var(--control-radius);
 }
 
-.departmentControl > input[readonly]:not(:disabled) {
+.dropdownTextControl > input[readonly]:not(:disabled) {
   background: var(--ui-surface);
   color: var(--ui-text-strong);
 }
 
-.departmentControl > input:has(+ .historyToggle) {
-  border-radius: var(--control-radius) 0 0 var(--control-radius);
+.dropdownToggle,
+.customSelectArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
 }
 
-.historyToggle {
+.dropdownToggle {
   align-self: center;
   width: var(--button-height);
   height: var(--button-height);
@@ -112,21 +112,20 @@
   background: var(--ui-surface);
   color: var(--ui-text-muted);
   cursor: pointer;
-  font-size: 1rem;
 }
 
-.historyToggle:focus-visible {
+.dropdownToggle:focus-visible {
   background: var(--ui-surface-soft);
   color: var(--ui-accent);
 }
 
-.historyToggle:disabled {
+.dropdownToggle:disabled {
   background: var(--ui-disabled-background);
   color: var(--ui-text-disabled);
   cursor: default;
 }
 
-.historyDropdown {
+.dropdownMenu {
   composes: ui-menu-surface from global;
   --dropdown-motion-duration: 120ms;
   --dropdown-motion-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -140,7 +139,7 @@
   gap: 0.1rem;
   --dropdown-natural-max-height: 12rem;
 
-  max-height: min(var(--dropdown-natural-max-height), var(--dropdown-viewport-max-height, 100dvh));
+  max-height: min(var(--dropdown-natural-max-height), var(--dropdown-viewport-max-height, 100vh));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -157,7 +156,7 @@
     visibility 0s linear var(--dropdown-motion-duration);
 }
 
-.historyDropdownCompact {
+.dropdownMenuCompact {
   right: auto;
   left: 50%;
   min-width: 7.5rem;
@@ -167,18 +166,25 @@
   font-size: 0.78rem;
 }
 
-.departmentField[data-dropdown-placement='above'] .historyDropdown {
+.dropdownField[data-dropdown-placement='above'] .dropdownMenu {
   top: auto;
   bottom: calc(100% + 0.3rem);
   transform-origin: bottom center;
 }
 
-.historyDropdownCompact .customSelectOption {
+.dropdownField[data-dropdown-placement='inline'] .dropdownMenu {
+  position: relative;
+  inset: auto;
+  translate: none;
+  margin-top: 0.3rem;
+}
+
+.dropdownMenuCompact .customSelectOption {
   padding: 0.2rem 0.4rem;
   white-space: nowrap;
 }
 
-.historyDropdown[data-state='open'] {
+.dropdownMenu[data-state='open'] {
   opacity: 1;
   visibility: visible;
   transform: translateY(0) scale(1);
@@ -217,7 +223,21 @@
   display: block;
 }
 
-.historyDropdownWrap .historyValue {
+.historyCustomValue {
+  border-color: var(--ui-border);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent-hover);
+  font-weight: 600;
+  text-align: center;
+}
+
+.historyCustomValue:hover,
+.historyCustomValue:focus-visible {
+  border-color: var(--blood-blue-hover-border);
+  background: var(--blood-blue-hover);
+}
+
+.dropdownMenuWrap .historyValue {
   overflow-wrap: anywhere;
   white-space: normal;
 }
@@ -330,7 +350,7 @@
 
 .customSelectControlRhNegative[data-blood-group='true'] {
   --select-background: var(--blood-rh-negative-background);
-  --select-border: var(--ui-text);
+  --select-border: var(--blood-rh-negative-background);
   --select-divider: var(--blood-rh-negative-divider);
   --select-text: var(--blood-rh-negative-text);
   --select-hover-background: var(--blood-rh-negative-hover);
@@ -389,10 +409,7 @@
 }
 
 .customSelectArrow {
-  display: flex;
   align-self: stretch;
-  align-items: center;
-  justify-content: center;
   border-left: 1px solid var(--select-divider, var(--select-border));
   color: inherit;
 }

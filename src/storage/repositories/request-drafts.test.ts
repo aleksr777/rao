@@ -15,7 +15,7 @@ it.each(REQUEST_DRAFTS)(
   async ({ storageKey, kind }) => {
     const draft = {
       sourceRecipientId: '1',
-      recipientName: 'Предыдущий Реципиент',
+      recipientName: 'Предыдущий Пациент',
       requiredComponent: 'Компонент крови',
       quantity: '2',
       medicalOrganization: 'МСЧ № 32',
@@ -54,7 +54,7 @@ it.each(REQUEST_DRAFTS)(
   async ({ storageKey, kind }) => {
     const draft = {
       sourceRecipientId: '1',
-      recipientName: 'Предыдущий Реципиент',
+      recipientName: 'Предыдущий Пациент',
       indicationValues: { indicationComponent: 'erythrocytes', indicationRbcOngoingBleeding: '1' },
     };
     window.localStorage.setItem(storageKey, JSON.stringify(draft));
@@ -89,7 +89,7 @@ it.each(REQUEST_DRAFTS)(
   async ({ storageKey, kind }) => {
     const draft = {
       sourceRecipientId: '1',
-      recipientName: 'Предыдущий Реципиент',
+      recipientName: 'Предыдущий Пациент',
       recipientProfileSnapshot: { diagnosis: 'Диагноз' },
       medicalOrganization: 'МСЧ № 32',
       doctorName: 'Врач',

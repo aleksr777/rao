@@ -1,7 +1,7 @@
 import { database } from '../sqlite/database-client';
 import type { DepartmentRecord } from '../sqlite/database-types';
 
-const LEGACY_STORAGE_KEY = 'blood.protocol.departments';
+const LEGACY_STORAGE_KEY = 'rao.protocol.departments';
 
 let migration: Promise<void> | null = null;
 

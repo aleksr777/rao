@@ -1,4 +1,6 @@
+import { RecipientActionButton } from './recipient-action-button';
 import { AnimatedReveal } from '../animated-reveal/animated-reveal';
+import { useState } from 'react';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
 import styles from './recipient-database.module.css';
 
@@ -20,6 +22,18 @@ export const RecipientListItem = ({
   onDisconnectRecipient,
 }: Props) => {
   const onAction = current ? onDisconnectRecipient : onUseRecipient;
+  const [selectionError, setSelectionError] = useState('');
+
+  const selectAsCurrent = async () => {
+    setSelectionError('');
+    try {
+      if ((await onUseRecipient?.(recipient)) === false)
+        setSelectionError('Не удалось выбрать пациента. Повторите попытку.');
+    } catch (error) {
+      console.error('Не удалось выбрать пациента:', error);
+      setSelectionError('Не удалось выбрать пациента. Повторите попытку.');
+    }
+  };
 
   return (
     <div className={styles.person} data-recipient-id={recipient.id} data-selected={selected}>
@@ -27,27 +41,34 @@ export const RecipientListItem = ({
         type="button"
         className={styles.personSelect}
         aria-pressed={selected}
-        onClick={() => onSelect(recipient)}
+        onClick={() => {
+          setSelectionError('');
+          onSelect(recipient);
+        }}
       >
         <span className={styles.personName}>{recipient.fullName}</span>
-        <span className={styles.meta}>
-          Протоколов: {recipient.protocolCount} · листов регистрации: {recipient.registrationCount}{' '}
-          · направлений: {recipient.individualSelectionDirectionCount} · заявок:{' '}
-          {recipient.componentRequestCount}
-        </span>
+        {recipient.profile.department && (
+          <span className={styles.meta}>{recipient.profile.department}</span>
+        )}
       </button>
       {onAction && (
         <AnimatedReveal open={selected}>
           <div className={styles.personActions}>
-            <button
-              type="button"
-              className={current ? styles.cancelSelection : styles.action}
-              onClick={() => onAction(recipient)}
-            >
-              {current ? 'Отменить выбор' : 'Выбрать'}
-            </button>
+            <RecipientActionButton
+              compact
+              action={current ? 'disconnect' : 'select'}
+              onClick={() => {
+                if (current) void onDisconnectRecipient?.(recipient);
+                else void selectAsCurrent();
+              }}
+            />
           </div>
         </AnimatedReveal>
+      )}
+      {selectionError && (
+        <p className={styles.selectionError} role="alert">
+          {selectionError}
+        </p>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 export const WORKSPACE_INACTIVITY_MS = 24 * 60 * 60 * 1000;
-export const WORKSPACE_ACTIVITY_KEY = 'blood:last-activity-at';
+export const WORKSPACE_ACTIVITY_KEY = 'rao:last-activity-at';
 
 export const readWorkspaceActivity = () => {
   const value = Number(window.localStorage.getItem(WORKSPACE_ACTIVITY_KEY));

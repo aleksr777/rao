@@ -37,7 +37,7 @@ const getRecipient = (db: SqliteDatabase, id: number) => {
     rowMode: 'object',
     returnValue: 'resultRows',
   }) as Array<Record<string, unknown>>;
-  if (!rows[0]) throw new Error('Реципиент не найден.');
+  if (!rows[0]) throw new Error('Пациент не найден.');
   return mapRecipient(rows[0]);
 };
 export const getRecipientById = async (id: number) => {
@@ -97,7 +97,7 @@ export const findRecipientsByName = async (fullName: string) => {
 };
 export const updateRecipient = async (id: number, values: ProtocolValuesRecord) => {
   const fullName = normalizeName(values.recipientName ?? '');
-  if (!fullName) throw new Error('Укажите ФИО реципиента.');
+  if (!fullName) throw new Error('Укажите ФИО пациента.');
 
   const db = await getDatabase();
   const existingRows = db.exec({
@@ -107,7 +107,7 @@ export const updateRecipient = async (id: number, values: ProtocolValuesRecord) 
     returnValue: 'resultRows',
   }) as Array<{ profileJson: string }>;
   if (!existingRows[0]) {
-    throw new Error('Выбранная карточка реципиента удалена. Выберите пациента заново.');
+    throw new Error('Выбранная карточка пациента удалена. Выберите пациента заново.');
   }
 
   const normalizedName = normalizeKey(fullName);

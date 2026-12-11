@@ -22,11 +22,11 @@ beforeEach(() => {
 afterEach(() => state.db?.close());
 
 it('stores explicit cancellations even when the old record used implicit defaults', async () => {
-  const recipient = await createRecipient('Тестовый Реципиент');
+  const recipient = await createRecipient('Тестовый Пациент');
   const values = {
     ...completeProtocolDates,
     recipientId: String(recipient.id),
-    recipientName: 'Тестовый Реципиент',
+    recipientName: 'Тестовый Пациент',
     componentName: 'Эритроциты',
     donorAbo: 'A(II)',
     componentUnitNumber: '76102200045636',

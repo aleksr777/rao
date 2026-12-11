@@ -45,7 +45,7 @@ const records = async (id: number) =>
   ]);
 
 it('rolls back all archived document deletions when deleting the recipient fails', async () => {
-  const recipient = await populate('Исходный реципиент');
+  const recipient = await populate('Исходный пациент');
   const original = await records(recipient.id);
   state.db!.exec(`CREATE TRIGGER fail_recipient_delete BEFORE DELETE ON recipients
     BEGIN SELECT RAISE(ABORT, 'Test deletion failure'); END`);
@@ -55,8 +55,8 @@ it('rolls back all archived document deletions when deleting the recipient fails
 });
 
 it('deletes all four document groups for only the requested recipient', async () => {
-  const first = await populate('Первый реципиент');
-  const second = await populate('Второй реципиент');
+  const first = await populate('Первый пациент');
+  const second = await populate('Второй пациент');
   const other = await records(second.id);
   await removeRecipient(first.id);
   await expect(getRecipientById(first.id)).rejects.toThrow('не найден');

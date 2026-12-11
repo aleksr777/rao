@@ -1,3 +1,4 @@
+import { RecipientActionButton } from './recipient-action-button';
 import { FormInput } from '../form-input/form-input';
 import { useEffect, useRef } from 'react';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
@@ -71,9 +72,7 @@ export const RecipientListPanel = ({
         <label className={styles.label} htmlFor="recipient-search">
           Поиск по ФИО
         </label>
-        <button type="button" className={styles.createRecipient} onClick={onCreate}>
-          Новый реципиент
-        </button>
+        <RecipientActionButton action="create" compact onClick={onCreate} />
       </div>
       <FormInput
         id="recipient-search"
@@ -85,7 +84,7 @@ export const RecipientListPanel = ({
       <div ref={listRef} className={styles.list}>
         {loading && <div className={styles.empty}>Поиск...</div>}
         {!loading && recipients.length === 0 && (
-          <div className={styles.empty}>Реципиенты не найдены</div>
+          <div className={styles.empty}>Пациенты не найдены</div>
         )}
         {recipients.map((recipient) => (
           <RecipientListItem

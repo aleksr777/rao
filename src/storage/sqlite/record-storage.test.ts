@@ -65,7 +65,7 @@ describe('saved form snapshots', () => {
   });
 
   it('creates a new protocol for a different unit number and retains earlier records', async () => {
-    const recipient = await createRecipient('Тестовый Реципиент');
+    const recipient = await createRecipient('Тестовый Пациент');
     const values = {
       recipientId: String(recipient.id),
       recipientName: recipient.fullName,
@@ -89,7 +89,7 @@ describe('saved form snapshots', () => {
   });
 
   it('updates the same recipient and unit number, preserving the ID and creation time', async () => {
-    const recipient = await createRecipient('Тестовый Реципиент');
+    const recipient = await createRecipient('Тестовый Пациент');
     const values = {
       recipientId: String(recipient.id),
       recipientName: recipient.fullName,
@@ -118,7 +118,7 @@ describe('saved form snapshots', () => {
   });
 
   it('keeps identical unit numbers in different recipients isolated', async () => {
-    const first = await createRecipient('Однофамилец Реципиент');
+    const first = await createRecipient('Однофамилец Пациент');
     const second = await createRecipient(first.fullName);
     const original = await saveProtocolRecord({
       ...hemacon,
@@ -178,7 +178,7 @@ describe('saved form snapshots', () => {
   );
 
   it('saves a protocol with the required hemacon fields and dates, without optional volume', async () => {
-    const recipient = await createRecipient('Тестовый Реципиент');
+    const recipient = await createRecipient('Тестовый Пациент');
     const values = {
       ...completeProtocolDates,
       recipientId: String(recipient.id),
@@ -222,8 +222,8 @@ describe('saved form snapshots', () => {
       saveBloodRequestRecord({
         recipientId: 999,
         kind: 'component-request',
-        values: { recipientName: 'Удалённый Реципиент' },
+        values: { recipientName: 'Удалённый Пациент' },
       }),
-    ).rejects.toThrow(/реципиент/i);
+    ).rejects.toThrow(/пациент/i);
   });
 });

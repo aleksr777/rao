@@ -7,16 +7,16 @@ import {
 import { runRecipientOperation } from './recipient-operation-queue';
 import { REQUEST_DRAFTS } from './request-drafts';
 
-const RESET_PENDING_KEY = 'blood:workspace-reset-pending';
+const RESET_PENDING_KEY = 'rao:workspace-reset-pending';
 const workingKeys = [
-  'blood:current-recipient',
-  'blood:current-indications',
+  'rao:current-recipient',
+  'rao:current-indications',
   ...REQUEST_DRAFTS.flatMap(({ storageKey }) => [storageKey, `${storageKey}:saved-record-id`]),
 ];
 const pendingDocumentKeys = [
-  'blood:protocol-open-window',
+  'rao:protocol-open-window',
   ...['protocol', 'registration', ...REQUEST_DRAFTS.map(({ kind }) => kind)].map(
-    (kind) => `blood:${kind}-open-record`,
+    (kind) => `rao:${kind}-open-record`,
   ),
 ];
 
@@ -34,6 +34,9 @@ export const prepareWorkspaceSession = () => {
       await database.resetWorkingDrafts();
       workingKeys.forEach((key) => window.localStorage.removeItem(key));
       pendingDocumentKeys.forEach((key) => window.sessionStorage.removeItem(key));
+      Object.keys(window.sessionStorage)
+        .filter((key) => key.startsWith('rao:ui:'))
+        .forEach((key) => window.sessionStorage.removeItem(key));
     }
     writeWorkspaceActivity(Date.now());
     window.localStorage.removeItem(RESET_PENDING_KEY);

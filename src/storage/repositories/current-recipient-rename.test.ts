@@ -31,7 +31,7 @@ vi.mock('./registration-draft', () => ({
 
 const recipient: CurrentRecipient = {
   id: 1,
-  fullName: 'Тестовый Реципиент',
+  fullName: 'Тестовый Пациент',
   profile: { recipientBirthDate: '1980-01-02' },
 };
 
@@ -44,7 +44,7 @@ it.each(['protocol', 'request'] as const)(
   'persists a renamed patient from a %s form',
   async (kind) => {
     const values = recipientProfileValuesForForms(recipient);
-    const fullName = 'Новое ФИО реципиента';
+    const fullName = 'Новое ФИО пациента';
     const updated = {
       ...recipient,
       fullName,

@@ -1,0 +1,84 @@
+.modal {
+  --modal-width: 48rem;
+}
+
+.form {
+  min-width: 0;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.datesRow,
+.birthDateRow {
+  display: grid;
+  gap: 1rem 1.25rem;
+}
+
+.datesRow {
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  align-items: end;
+}
+
+.admissionLabel {
+  grid-column: 1 / -1;
+}
+
+.birthDateRow {
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  column-gap: 1rem;
+}
+
+.birthDateRow output,
+.stayDay {
+  white-space: nowrap;
+}
+
+.medicalRecordNumber > input {
+  width: min(100%, 9.1rem);
+}
+
+.weightControl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: var(--control-height);
+  color: var(--ui-text-muted);
+  font-weight: 400;
+}
+
+.weightControl > input {
+  width: min(100%, 6.5rem);
+}
+
+.calculatedResult {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.calculatedValue {
+  display: block;
+  min-height: var(--control-height);
+  padding: var(--control-padding-y) 0;
+  color: var(--ui-text-strong);
+  font-size: var(--ui-font-control);
+  font-weight: 700;
+  line-height: var(--ui-line-height);
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 680px) {
+  .fullWidth {
+    grid-column: auto;
+  }
+}
+
+@media (width <= 440px) {
+  .datesRow,
+  .birthDateRow {
+    grid-template-columns: 1fr;
+  }
+}

@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({ db: null as Database | null }));
 vi.mock('./database', () => ({ getDatabase: async () => state.db }));
 const values = {
   ...completeProtocolDates,
-  recipientName: 'Тестовый Реципиент',
+  recipientName: 'Тестовый Пациент',
   componentName: 'Эритроцитная взвесь',
   componentUnitNumber: '76102200045636',
   donorAbo: 'A(II)',

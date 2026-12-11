@@ -1,3 +1,4 @@
+import type { RecipientMatchAction } from './recipient-action-button';
 import { AnimatedMessage } from '../animated-reveal/animated-message';
 import { useState } from 'react';
 import { findRecipientsByName, type RecipientRecord } from '../../storage/repositories/recipients';
@@ -5,25 +6,31 @@ import Modal from '../modal/modal';
 import { RecipientMatchList } from './recipient-match-list';
 import { RecipientDataForm } from './recipient-data-form';
 import { RecipientDuplicateNotice } from './recipient-duplicate-notice';
+import { recipientCreationValues } from './recipient-creation-values';
 import type { ProtocolValues } from './protocol-types';
 import styles from './recipient-edit-modal.module.css';
+import { isStringRecord, useSessionState } from '../workspace-session/use-session-state';
 
 type Props = {
   onClose: () => void;
   onCreate: (fullName: string, values: ProtocolValues) => void | Promise<void>;
   onExisting: (recipient: RecipientRecord) => void | Promise<void>;
-  existingActionLabel?: string;
+  existingAction?: RecipientMatchAction;
 };
 
 const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU');
-
 export const RecipientNewModal = ({
   onClose,
   onCreate,
   onExisting,
-  existingActionLabel = 'Использовать реципиента',
+  existingAction = 'select',
 }: Props) => {
-  const [values, setValues] = useState<ProtocolValues>({});
+  const sessionKey = `rao:ui:recipient-new:${window.location.hash}`;
+  const [values, setValues] = useSessionState<ProtocolValues>(sessionKey, {}, isStringRecord);
+  const close = () => {
+    window.sessionStorage.removeItem(sessionKey);
+    onClose();
+  };
   const fullName = values.recipientName ?? '';
   const [matches, setMatches] = useState<RecipientRecord[] | null>(null);
   const [checkedName, setCheckedName] = useState('');
@@ -44,7 +51,7 @@ export const RecipientNewModal = ({
     if (checking) return;
     const name = fullName.trim().replace(/\s+/g, ' ');
     if (!name) {
-      setError('Введите ФИО реципиента.');
+      setError('Введите ФИО пациента.');
       return;
     }
     setChecking(true);
@@ -56,11 +63,11 @@ export const RecipientNewModal = ({
         setCheckedName(normalize(name));
         if (candidates.length > 0) return;
       }
-      await onCreate(name, { ...values, recipientName: name });
-      onClose();
+      await onCreate(name, recipientCreationValues(values, name));
+      close();
     } catch (cause) {
-      console.error('Не удалось создать реципиента:', cause);
-      setError(cause instanceof Error ? cause.message : 'Не удалось создать реципиента.');
+      console.error('Не удалось создать пациента:', cause);
+      setError(cause instanceof Error ? cause.message : 'Не удалось создать пациента.');
     } finally {
       setChecking(false);
     }
@@ -72,28 +79,24 @@ export const RecipientNewModal = ({
     setError('');
     try {
       await onExisting(recipient);
-      onClose();
+      close();
     } catch (cause) {
-      console.error('Не удалось использовать реципиента:', cause);
-      setError('Не удалось использовать выбранного реципиента.');
+      console.error('Не удалось использовать пациента:', cause);
+      setError('Не удалось использовать выбранного пациента.');
     } finally {
       setChecking(false);
     }
   };
+  const modalActions = { onClose: close, onDone: viewing ? close : create, showCancel: true };
 
   return (
-    <Modal
-      title="Новый реципиент"
-      onClose={onClose}
-      className={styles.modal}
-      dismissible={!checking}
-    >
+    <Modal title="Новый пациент" className={styles.modal} dismissible={!checking} {...modalActions}>
       {viewing && matches?.length ? (
         <>
           <RecipientMatchList
             matches={matches}
             busy={checking}
-            actionLabel={existingActionLabel}
+            action={existingAction}
             onBack={() => setViewing(false)}
             onUse={(recipient) => void selectExisting(recipient)}
           />
@@ -106,8 +109,7 @@ export const RecipientNewModal = ({
           onSubmit={() => void create()}
           busy={checking}
           error={error}
-          submitLabel="Создать"
-          pendingLabel="Создание..."
+          showClinicalSections={false}
         >
           <RecipientDuplicateNotice
             count={matches?.length ?? 0}

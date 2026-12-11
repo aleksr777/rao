@@ -2,21 +2,32 @@ import { useEffect, useState } from 'react';
 import { FormInput } from '../form-input/form-input';
 import { RadioOption } from '../radio-option/radio-option';
 import { obstetricCountLabel, OBSTETRIC_UNKNOWN } from './obstetric-history';
+import { obstetricCountForm } from './obstetric-count-forms';
 import styles from './recipient-history-fields.module.css';
 
 type Props = {
   name: string;
   label: string;
   value: string;
+  rememberedCount?: string;
   maximum: number;
-  onChange: (value: string) => void;
+  onChange: (value: string, rememberedCount?: string) => void;
 };
 
-export const ObstetricCountField = ({ name, label, value, maximum, onChange }: Props) => {
+export const ObstetricCountField = ({
+  name,
+  label,
+  value,
+  rememberedCount = '',
+  maximum,
+  onChange,
+}: Props) => {
   const [editingCount, setEditingCount] = useState(false);
   const selected = obstetricCountLabel(value);
   const hasCount = /^\d+$/.test(value) && Number(value) > 0;
+  const preservedCount = hasCount ? value : rememberedCount;
   const countSelected = hasCount || editingCount;
+  const countUnit = hasCount ? obstetricCountForm(name, value) : '';
 
   useEffect(() => {
     if (value) setEditingCount(false);
@@ -24,7 +35,7 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
 
   const select = (next: string) => {
     setEditingCount(false);
-    onChange(next);
+    onChange(next, preservedCount || undefined);
   };
 
   return (
@@ -50,22 +61,28 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
             name={name}
             checked={countSelected}
             onChange={(checked) => {
-              setEditingCount(checked);
-              if (!checked || !hasCount) onChange('');
+              if (!checked) {
+                select('');
+              } else if (/^[1-9]\d*$/.test(preservedCount) && Number(preservedCount) <= maximum) {
+                select(preservedCount);
+              } else {
+                setEditingCount(true);
+                onChange('');
+              }
             }}
           >
-            Количество:
+            Было:
           </RadioOption>
           <FormInput
             name={`${name}Quantity`}
-            aria-label={`Количество: ${label}`}
+            aria-label={`Было: ${label}`}
             type="number"
             inputMode="numeric"
             min={1}
             max={maximum}
             step={1}
             disabled={!countSelected}
-            value={hasCount ? value : ''}
+            value={editingCount && !hasCount ? '' : preservedCount}
             onKeyDown={(event) => {
               if (
                 !event.ctrlKey &&
@@ -78,12 +95,13 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
               const next = event.target.value;
               if (next === '') {
                 setEditingCount(true);
-                onChange('');
+                onChange('', '');
               } else if (/^[1-9]\d?$/.test(next) && Number(next) <= maximum) {
                 onChange(next);
               }
             }}
           />
+          {countUnit && <span className={styles.countUnit}>{countUnit}</span>}
         </div>
       </div>
     </div>
