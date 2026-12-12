@@ -58,20 +58,22 @@ export const GroupedPaper = ({
       data-print-page={printPageNumber ?? undefined}
       data-orientation={orientation}
       data-document-paper
+      data-read-only={readOnly || undefined}
       onClick={(event) => {
+        if (readOnly || !onOpenGroup) return;
         const node =
           event.target instanceof Element ? event.target.closest('[data-cell-group]') : null;
         const name = node?.getAttribute('data-cell-group');
-        if (name && ref.current?.contains(node)) onOpenGroup?.(name);
+        if (name && ref.current?.contains(node)) onOpenGroup(name);
       }}
       onKeyDown={(event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
+        if (readOnly || !onOpenGroup || (event.key !== 'Enter' && event.key !== ' ')) return;
         const node =
           event.target instanceof Element ? event.target.closest('[data-cell-group]') : null;
         const name = node?.getAttribute('data-cell-group');
         if (name && ref.current?.contains(node)) {
           event.preventDefault();
-          onOpenGroup?.(name);
+          onOpenGroup(name);
         }
       }}
       onMouseOver={(event) => highlight(event.target)}

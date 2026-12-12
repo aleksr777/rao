@@ -1,12 +1,32 @@
 import type { CurrentRecipient } from '../../storage/repositories/current-recipient';
 import { readLegacyOrderWorkspace } from './legacy-order-workspace';
-import { patientKey, selectOrderRecipient, type OrderWorkspace } from './order-workspace-model';
+import {
+  activeOrder,
+  patientKey,
+  selectOrderRecipient,
+  updateOrder,
+  type OrderWorkspace,
+} from './order-workspace-model';
+import { orderPatientProfile } from './order-patient-profile';
 
 export const switchOrderRecipient = (
   current: OrderWorkspace,
   recipient: CurrentRecipient | null,
 ) => {
-  if (current.recipient?.id === recipient?.id) return { ...current, recipient };
+  if (current.recipient?.id === recipient?.id) {
+    if (!recipient) return current;
+    const previous = orderPatientProfile(current.recipient);
+    const next = orderPatientProfile(recipient);
+    const changes = Object.fromEntries(
+      Object.entries(next).filter(
+        ([field, value]) => value !== previous[field as keyof typeof previous],
+      ),
+    );
+    const state = { ...current, recipient };
+    if (Object.keys(changes).length === 0) return state;
+    const form = activeOrder(state);
+    return updateOrder(state, { ...form, patient: { ...form.patient, ...changes } });
+  }
   const key = patientKey(recipient);
   if (Object.prototype.hasOwnProperty.call(current.dates, key))
     return selectOrderRecipient(current, recipient);

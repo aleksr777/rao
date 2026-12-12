@@ -50,6 +50,11 @@ export const RecipientListItem = ({
         {recipient.profile.department && (
           <span className={styles.meta}>{recipient.profile.department}</span>
         )}
+        <span className={styles.meta}>
+          Протоколов: {recipient.protocolCount} · листов регистрации: {recipient.registrationCount}{' '}
+          · направлений: {recipient.individualSelectionDirectionCount} · заявок:{' '}
+          {recipient.componentRequestCount}
+        </span>
       </button>
       {onAction && (
         <AnimatedReveal open={selected}>

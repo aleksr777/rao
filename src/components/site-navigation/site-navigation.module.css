@@ -24,6 +24,7 @@
 
 .links {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
 }
 
@@ -35,6 +36,7 @@
   font-weight: 600;
   line-height: 1.4;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .link:hover,
@@ -47,6 +49,44 @@
   background: var(--ui-accent-soft);
   color: var(--ui-accent-hover);
   box-shadow: inset 3px 0 var(--ui-accent);
+}
+
+.sectionToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sectionToggle::after {
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.sectionToggle[aria-expanded='true']::after {
+  transform: rotate(225deg);
+}
+
+.submenu:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  margin-left: 0.8rem;
+  padding-left: 0.4rem;
+  border-left: 1px solid var(--ui-border);
+}
+
+.submenu .link {
+  padding: 0.6rem;
 }
 
 .toggle {

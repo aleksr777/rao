@@ -1,19 +1,21 @@
 import { BlankForm } from './components/blank-form';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { LoadingIndicator } from './components/loading-indicator/loading-indicator';
 import CustomScrollbar from './components/scrollbar/custom-scrollbar';
 import { installPrintKeyboardGuard } from './domain/print-keyboard-guard';
-import { SiteNavigation, type AppPage } from './components/site-navigation/site-navigation';
+import { SiteNavigation } from './components/site-navigation/site-navigation';
+import { isWardPage, pageFromHash } from './components/site-navigation/form-pages';
 
 type TransitionPhase = 'idle' | 'leaving' | 'entering';
 
 const TRANSITION_DURATION_MS = 160;
 
-const getPage = (): AppPage =>
-  !window.location.hash || window.location.hash === '#/orders' ? 'orders' : 'diaries';
+const TransfusionForm = lazy(() => import('./components/transfusion-form'));
+const getPage = () => pageFromHash(window.location.hash);
 
 const App = () => {
   useEffect(() => installPrintKeyboardGuard(), []);
-  const [page, setPage] = useState<AppPage>(getPage);
+  const [page, setPage] = useState(getPage);
   const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>('idle');
   const transitionTimerRef = useRef<number | null>(null);
 
@@ -68,7 +70,13 @@ const App = () => {
         data-transition-phase={transitionPhase}
         aria-live="polite"
       >
-        <BlankForm key={page} page={page} />
+        {isWardPage(page) ? (
+          <BlankForm key={page} page={page} />
+        ) : (
+          <Suspense fallback={<LoadingIndicator label="Открываем бланк…" />}>
+            <TransfusionForm page={page} />
+          </Suspense>
+        )}
       </div>
       <CustomScrollbar />
     </>

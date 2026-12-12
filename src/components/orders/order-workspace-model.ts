@@ -9,6 +9,7 @@ import {
 import type { InvestigationValues } from './investigation-model';
 import { dateParts } from '../form-input/temporal-value';
 import { calculateStayDay } from './stay-day';
+import { orderPatientProfile } from './order-patient-profile';
 import { formatRecipientAge } from '../transfusion-protocol/recipient-demographics';
 
 export type OrderForm = {
@@ -31,11 +32,8 @@ export const formKey = (recipient: CurrentRecipient | null, date: string) =>
 
 export const emptyOrderForm = (recipient: CurrentRecipient | null, date = ''): OrderForm => ({
   patient: {
-    medicalRecordNumber: recipient?.profile.medicalRecordNumber ?? '',
+    ...orderPatientProfile(recipient),
     admissionDate: '',
-    fullName: recipient?.fullName ?? '',
-    birthDate: recipient?.profile.recipientBirthDate ?? '',
-    diagnosis: recipient?.profile.diagnosis ?? '',
     date,
     stayDay: '',
     age: '',

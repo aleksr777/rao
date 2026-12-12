@@ -1,4 +1,5 @@
 import { database } from '../sqlite/database-client';
+import { forgetCachedOrderRecipient } from '../order-workspace-session';
 import type { ProtocolValuesRecord } from '../sqlite/database-types';
 
 export const searchRecipients = (query = '') => database.searchRecipients(query);
@@ -13,7 +14,11 @@ export const createRecipient = (fullName: string, values: ProtocolValuesRecord =
 export const updateRecipient = (id: number, values: ProtocolValuesRecord) =>
   database.updateRecipient(id, values);
 
-export const removeRecipient = (id: number) => database.removeRecipient(id);
+export const removeRecipient = async (id: number) => {
+  await database.removeRecipient(id);
+  // SQLite also removes this patient's orders, including from the stored workspace.
+  forgetCachedOrderRecipient(id);
+};
 
 export const listProtocolRecords = (recipientId: number) =>
   database.listProtocolRecords(recipientId);

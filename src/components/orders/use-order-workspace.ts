@@ -5,33 +5,23 @@ import {
   readCurrentRecipient,
   type CurrentRecipient,
 } from '../../storage/repositories/current-recipient';
-import { readSessionState } from '../workspace-session/use-session-state';
+import {
+  cacheOrderWorkspace,
+  readCachedOrderWorkspace,
+} from '../../storage/order-workspace-session';
 import { readLegacyOrderWorkspace } from './legacy-order-workspace';
 import { isOrderWorkspace } from './order-workspace-validation';
 import { activeOrder, canSaveOrder, type OrderWorkspace } from './order-workspace-model';
 import { orderWorkspaceEditors } from './order-workspace-editors';
 import { forgetOrderRecipient, switchOrderRecipient } from './order-workspace-recipient';
 
-const STORAGE_KEY = 'rao:ui:orders:workspace';
-const readCurrent = () =>
-  readSessionState<OrderWorkspace | null>(
-    STORAGE_KEY,
-    null,
-    (value): value is OrderWorkspace | null => value === null || isOrderWorkspace(value),
-  );
-const restoreRecipient = (recipient: CurrentRecipient | null) => {
-  if (recipient)
-    adoptCurrentRecipientFromValues({
-      ...recipient.profile,
-      recipientId: String(recipient.id),
-      recipientName: recipient.fullName,
-    });
-};
+const withCurrentRecipient = (workspace: OrderWorkspace) =>
+  switchOrderRecipient(workspace, readCurrentRecipient(workspace.recipient));
 
 export const useOrderWorkspace = (enabled: boolean) => {
-  const [cached] = useState(readCurrent);
-  const [state, setState] = useState(
-    () => cached ?? readLegacyOrderWorkspace(readCurrentRecipient()),
+  const [cached] = useState(readCachedOrderWorkspace);
+  const [state, setState] = useState(() =>
+    cached ? withCurrentRecipient(cached) : readLegacyOrderWorkspace(readCurrentRecipient()),
   );
   const supported = typeof Worker !== 'undefined';
   const [ready, setReady] = useState(Boolean(cached) || !supported || !enabled);
@@ -46,10 +36,7 @@ export const useOrderWorkspace = (enabled: boolean) => {
     void database.loadOrderWorkspace().then(
       (stored) => {
         if (!active) return;
-        if (isOrderWorkspace(stored)) {
-          setState(stored);
-          restoreRecipient(stored.recipient);
-        }
+        if (isOrderWorkspace(stored)) setState(withCurrentRecipient(stored));
         setReady(true);
       },
       () => {
@@ -65,9 +52,20 @@ export const useOrderWorkspace = (enabled: boolean) => {
   }, [enabled, ready]);
 
   useEffect(() => {
+    const recipient = state.recipient;
+    if (enabled && ready && recipient && !readCurrentRecipient()) {
+      adoptCurrentRecipientFromValues({
+        ...recipient.profile,
+        recipientId: String(recipient.id),
+        recipientName: recipient.fullName,
+      });
+    }
+  }, [enabled, ready, state.recipient]);
+
+  useEffect(() => {
     if (!enabled || !ready) return;
     try {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      cacheOrderWorkspace(state);
     } catch {
       setError('Не удалось сохранить рабочий бланк в сессии.');
     }

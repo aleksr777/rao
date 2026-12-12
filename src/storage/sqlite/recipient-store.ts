@@ -9,6 +9,20 @@ import {
   profileFromValues,
 } from './recipient-data';
 
+const recipientWithDocumentCounts = `
+  SELECT r.id, r.full_name AS fullName, r.profile_json AS profileJson,
+    (SELECT COUNT(*) FROM protocol_records p WHERE p.recipient_id = r.id) AS protocolCount,
+    (SELECT COUNT(*) FROM registration_records rr WHERE rr.recipient_id = r.id)
+      AS registrationCount,
+    (SELECT COUNT(*) FROM blood_request_records br
+      WHERE br.recipient_id = r.id AND br.kind = 'individual-selection-direction')
+      AS individualSelectionDirectionCount,
+    (SELECT COUNT(*) FROM blood_request_records br
+      WHERE br.recipient_id = r.id AND br.kind = 'component-request')
+      AS componentRequestCount
+  FROM recipients r
+`;
+
 const mapRecipient = (row: Record<string, unknown>): RecipientRecord => ({
   id: Number(row.id),
   fullName: String(row.fullName),
@@ -18,22 +32,10 @@ const mapRecipient = (row: Record<string, unknown>): RecipientRecord => ({
   individualSelectionDirectionCount: Number(row.individualSelectionDirectionCount ?? 0),
   componentRequestCount: Number(row.componentRequestCount ?? 0),
 });
+
 const getRecipient = (db: SqliteDatabase, id: number) => {
   const rows = db.exec({
-    sql: `
-      SELECT r.id, r.full_name AS fullName, r.profile_json AS profileJson,
-        (SELECT COUNT(*) FROM protocol_records p WHERE p.recipient_id = r.id) AS protocolCount,
-        (SELECT COUNT(*) FROM registration_records rr WHERE rr.recipient_id = r.id)
-          AS registrationCount,
-        (SELECT COUNT(*) FROM blood_request_records br
-          WHERE br.recipient_id = r.id AND br.kind = 'individual-selection-direction')
-          AS individualSelectionDirectionCount,
-        (SELECT COUNT(*) FROM blood_request_records br
-          WHERE br.recipient_id = r.id AND br.kind = 'component-request')
-          AS componentRequestCount
-      FROM recipients r
-      WHERE r.id = $id
-    `,
+    sql: `${recipientWithDocumentCounts} WHERE r.id = $id`,
     bind: { $id: id },
     rowMode: 'object',
     returnValue: 'resultRows',
@@ -41,6 +43,7 @@ const getRecipient = (db: SqliteDatabase, id: number) => {
   if (!rows[0]) throw new Error('Пациент не найден.');
   return mapRecipient(rows[0]);
 };
+
 export const getRecipientById = async (id: number) => {
   const db = await getDatabase();
   return getRecipient(db, id);
@@ -51,17 +54,7 @@ export const searchRecipients = async (query: string) => {
   const value = normalizeKey(query);
   const rows = db.exec({
     sql: `
-      SELECT r.id, r.full_name AS fullName, r.profile_json AS profileJson,
-        (SELECT COUNT(*) FROM protocol_records p WHERE p.recipient_id = r.id) AS protocolCount,
-        (SELECT COUNT(*) FROM registration_records rr WHERE rr.recipient_id = r.id)
-          AS registrationCount,
-        (SELECT COUNT(*) FROM blood_request_records br
-          WHERE br.recipient_id = r.id AND br.kind = 'individual-selection-direction')
-          AS individualSelectionDirectionCount,
-        (SELECT COUNT(*) FROM blood_request_records br
-          WHERE br.recipient_id = r.id AND br.kind = 'component-request')
-          AS componentRequestCount
-      FROM recipients r
+      ${recipientWithDocumentCounts}
       WHERE $query = '' OR r.normalized_name LIKE $like
       ORDER BY r.full_name
       LIMIT 100
@@ -72,21 +65,12 @@ export const searchRecipients = async (query: string) => {
   }) as Array<Record<string, unknown>>;
   return rows.map(mapRecipient);
 };
+
 export const findRecipientsByName = async (fullName: string) => {
   const db = await getDatabase();
   const rows = db.exec({
     sql: `
-      SELECT r.id, r.full_name AS fullName, r.profile_json AS profileJson,
-        (SELECT COUNT(*) FROM protocol_records p WHERE p.recipient_id = r.id) AS protocolCount,
-        (SELECT COUNT(*) FROM registration_records rr WHERE rr.recipient_id = r.id)
-          AS registrationCount,
-        (SELECT COUNT(*) FROM blood_request_records br
-          WHERE br.recipient_id = r.id AND br.kind = 'individual-selection-direction')
-          AS individualSelectionDirectionCount,
-        (SELECT COUNT(*) FROM blood_request_records br
-          WHERE br.recipient_id = r.id AND br.kind = 'component-request')
-          AS componentRequestCount
-      FROM recipients r
+      ${recipientWithDocumentCounts}
       WHERE r.normalized_name = $name
       ORDER BY r.updated_at DESC, r.id DESC
     `,
@@ -96,6 +80,7 @@ export const findRecipientsByName = async (fullName: string) => {
   }) as Array<Record<string, unknown>>;
   return rows.map(mapRecipient);
 };
+
 export const updateRecipient = async (id: number, values: ProtocolValuesRecord) => {
   const fullName = normalizeName(values.recipientName ?? '');
   if (!fullName) throw new Error('Укажите ФИО пациента.');
@@ -134,6 +119,7 @@ export const updateRecipient = async (id: number, values: ProtocolValuesRecord) 
   // Saved forms retain historical snapshots.
   return getRecipient(db, id);
 };
+
 export const removeRecipient = async (id: number) => {
   const db = await getDatabase();
   db.transaction(() => {

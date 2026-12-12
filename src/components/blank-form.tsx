@@ -3,15 +3,15 @@ import { GroupedPaper } from './grouped-paper/grouped-paper';
 import { OrderEditor } from './orders/order-editor';
 import { isOrderEditorGroup } from './orders/order-editor-group';
 import { useOrderWorkspace } from './orders/use-order-workspace';
-import { adoptCurrentRecipientFromValues } from '../storage/repositories/current-recipient';
+import { switchCurrentRecipient } from '../storage/repositories/current-recipient';
 import { PrintActions } from './print-actions';
 import { RecipientToolbar } from './site-navigation/recipient-toolbar';
-import type { AppPage } from './site-navigation/site-navigation';
+import type { WardPage } from './site-navigation/form-pages';
 import { RecipientDatabaseModal } from './transfusion-protocol/recipient-database-modal';
 import { usePagePrint } from './use-page-print';
 import { isBoolean, useSessionState } from './workspace-session/use-session-state';
 
-export const BlankForm = ({ page }: { page: AppPage }) => {
+export const BlankForm = ({ page }: { page: WardPage }) => {
   const [activeGroup, setActiveGroup] = useSessionState<string | null>(
     `rao:ui:${page}:active-group`,
     null,
@@ -98,14 +98,11 @@ export const BlankForm = ({ page }: { page: AppPage }) => {
         <RecipientDatabaseModal
           initialRecipientId={recipient?.id}
           onClose={() => setRegistryOpen(false)}
-          onUseRecipient={(record) => {
-            const selected = adoptCurrentRecipientFromValues({
-              ...record.profile,
-              recipientId: String(record.id),
-              recipientName: record.fullName,
-            });
-            workspace.selectRecipient(selected);
-            return Boolean(selected);
+          onUseRecipient={async (record) => {
+            await switchCurrentRecipient(record);
+            const { id, fullName, profile } = record;
+            workspace.selectRecipient({ id, fullName, profile });
+            return true;
           }}
           onRecipientDeleted={workspace.forgetRecipient}
           onRecipientDisconnected={() => workspace.selectRecipient(null)}

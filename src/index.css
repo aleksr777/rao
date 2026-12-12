@@ -201,6 +201,11 @@ body {
 .site-current-recipient-row {
   flex-wrap: wrap;
 }
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
 @media print {
   :root,
   body,

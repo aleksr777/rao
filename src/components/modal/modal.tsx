@@ -9,6 +9,7 @@ const Modal = ({
   title,
   onClose,
   onDone,
+  doneDisabled = false,
   children,
   className = '',
   dismissible = true,
@@ -18,6 +19,7 @@ const Modal = ({
   title: string;
   onClose: () => void;
   onDone?: () => void;
+  doneDisabled?: boolean;
   className?: string;
   dismissible?: boolean;
   showCancel?: boolean;
@@ -69,7 +71,12 @@ const Modal = ({
               Отмена
             </button>
           )}
-          <button type="button" className={ui.primaryButton} onClick={onDone ?? requestClose}>
+          <button
+            type="button"
+            className={ui.primaryButton}
+            disabled={doneDisabled}
+            onClick={onDone ?? requestClose}
+          >
             Готово
           </button>
         </div>
