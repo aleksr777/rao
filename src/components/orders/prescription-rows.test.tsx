@@ -91,7 +91,7 @@ const editRow = async (index: number) => {
       .getAllByRole('button')
       .filter((button) => button.dataset.frequent === 'true')
       .map((button) => button.textContent),
-  ).toEqual(['10:00', '12:00', '14:00', '18:00', '22:00', '02:00', '06:00']);
+  ).toEqual(['10:00', '12:00', '14:00', '18:00', '22:00', '24:00', '02:00', '06:00']);
   fireEvent.click(times.getByRole('button', { name: '24:00' }));
   fireEvent.click(times.getByRole('button', { name: '08:00' }));
   fireEvent.click(times.getByRole('button', { name: '07:00' }));

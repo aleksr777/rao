@@ -11,7 +11,7 @@ import {
 } from './prescription-model';
 import styles from './prescription-modal.module.css';
 
-const frequentHours = new Set(['10', '12', '14', '18', '22', '02', '06']);
+const frequentHours = new Set(['10', '12', '14', '18', '22', '00', '02', '06']);
 
 type Props = {
   row: number;
