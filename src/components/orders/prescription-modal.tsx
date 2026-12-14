@@ -25,7 +25,7 @@ export const PrescriptionModal = ({ row, value, onChange, onClose }: Props) => (
     <div className={ui.stack}>
       <div>
         <label className={ui.fieldLabel} htmlFor="prescription-medication">
-          Название препарата
+          Наименование препарата и дозировка
         </label>
         <FormInput
           id="prescription-medication"
