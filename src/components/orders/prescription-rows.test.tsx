@@ -37,7 +37,7 @@ afterEach(() => {
 const row = (index: number) =>
   document.querySelector<HTMLTableRowElement>(`[data-cell-group="${prescriptionGroupId(index)}"]`)!;
 const close = () => fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
-const medicationLabel = 'Наименование препарата и дозировка';
+const fieldLabel = 'Наименование препарата и дозировка';
 const open = async (index: number) => {
   await act(async () => {
     fireEvent.click(row(index).cells[3]);
@@ -60,7 +60,7 @@ it('highlights only the hovered prescription row and opens every row independent
 const editRow = async (index: number) => {
   const view = render(<BlankForm page="orders" />);
   const dialog = within(await open(index));
-  const medication = dialog.getByRole('textbox', { name: medicationLabel });
+  const medication = dialog.getByRole('textbox', { name: fieldLabel });
   fireEvent.change(medication, { target: { value: 'Препарат А' } });
   if (index === 0) {
     const route = dialog.getByRole('textbox', { name: 'Способ введения' }) as HTMLInputElement;
@@ -106,16 +106,14 @@ const editRow = async (index: number) => {
   expect(row(index).cells[17].textContent).toBe('н');
   expect(row(index).cells[1].textContent).toBe('');
   const other = within(await open(index + 1));
-  expect((other.getByRole('textbox', { name: medicationLabel }) as HTMLInputElement).value).toBe(
-    '',
-  );
+  expect((other.getByRole('textbox', { name: fieldLabel }) as HTMLInputElement).value).toBe('');
   expect(other.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('false');
   close();
   expect(row((index + 18) % PRESCRIPTION_ROW_COUNT).cells[17].textContent).toBe('');
   view.unmount();
   render(<BlankForm page="orders" />);
   const restored = within(await open(index));
-  expect((restored.getByRole('textbox', { name: medicationLabel }) as HTMLInputElement).value).toBe(
+  expect((restored.getByRole('textbox', { name: fieldLabel }) as HTMLInputElement).value).toBe(
     'Препарат А',
   );
   expect(restored.queryByRole('textbox', { name: 'Способ введения' }) === null).toBe(index !== 0);
