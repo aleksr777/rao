@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { formHref, isWardPage, transfusionPages, wardPages, type AppPage } from './form-pages';
+import { transfusionPages, wardPages, type AppPage } from './form-pages';
+import { NavigationSection } from './navigation-section';
 import styles from './site-navigation.module.css';
 
 export const SiteNavigation = ({ current }: { current: AppPage }) => {
   const [open, setOpen] = useState(false);
-  const [transfusionOpen, setTransfusionOpen] = useState(() => !isWardPage(current));
   const panel = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isWardPage(current)) setTransfusionOpen(true);
-  }, [current]);
 
   useEffect(() => {
     if (!open) return;
@@ -33,18 +29,6 @@ export const SiteNavigation = ({ current }: { current: AppPage }) => {
     };
   }, [open]);
 
-  const pageLink = ({ id, label }: { id: AppPage; label: string }) => (
-    <a
-      key={id}
-      href={formHref(id)}
-      className={styles.link}
-      aria-current={id === current ? 'page' : undefined}
-      onClick={() => setOpen(false)}
-    >
-      {label}
-    </a>
-  );
-
   return (
     <nav ref={panel} className={styles.panel} aria-label="Бланки">
       <div className={styles.brand}>
@@ -66,19 +50,20 @@ export const SiteNavigation = ({ current }: { current: AppPage }) => {
         Меню бланков
       </button>
       <div id="form-links" className={styles.links} data-open={open}>
-        {wardPages.map(pageLink)}
-        <button
-          type="button"
-          className={`${styles.link} ${styles.sectionToggle}`}
-          aria-expanded={transfusionOpen}
-          aria-controls="transfusion-links"
-          onClick={() => setTransfusionOpen((expanded) => !expanded)}
-        >
-          Трансфузия
-        </button>
-        <div id="transfusion-links" className={styles.submenu} hidden={!transfusionOpen}>
-          {transfusionPages.map(pageLink)}
-        </div>
+        <NavigationSection
+          id="ward"
+          label="Реанимация"
+          current={current}
+          pages={wardPages}
+          onNavigate={() => setOpen(false)}
+        />
+        <NavigationSection
+          id="transfusion"
+          label="Трансфузия"
+          current={current}
+          pages={transfusionPages}
+          onNavigate={() => setOpen(false)}
+        />
       </div>
     </nav>
   );
