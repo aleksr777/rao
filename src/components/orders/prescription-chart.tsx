@@ -106,7 +106,9 @@ export const PrescriptionChart = ({ values, prescriptions, notes, onToggleHour }
           dashed: group > 0,
           rowGroupIds: items.map((_, index) => prescriptionGroupId(start + index)),
           rowHours: items.map((item) => item.hours),
-          rowTimeEnabled: items.map((item, index) => !!prescriptionText(start + index, item).trim()),
+          rowTimeEnabled: items.map(
+            (item, index) => !!prescriptionText(start + index, item).trim(),
+          ),
         };
       })}
     />
