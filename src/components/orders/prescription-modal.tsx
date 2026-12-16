@@ -5,6 +5,7 @@ import {
   prescriptionText,
   hours,
   prescriptionRowTitle,
+  togglePrescriptionHour,
   type Prescription,
 } from './prescription-model';
 import styles from './prescription-modal.module.css';
@@ -48,9 +49,7 @@ export const PrescriptionModal = ({ row, value, onChange, onClose }: Props) => (
                 data-frequent={frequentHours.has(hour) || undefined}
                 onClick={() =>
                   onChange({
-                    hours: selected
-                      ? value.hours.filter((item) => item !== hour)
-                      : hours.filter((item) => item === hour || value.hours.includes(item)),
+                    hours: togglePrescriptionHour(value.hours, hour),
                   })
                 }
               >

@@ -12,9 +12,14 @@ import {
   type Prescription,
 } from './prescription-model';
 
-type Props = { values?: PatientDetailsValues; prescriptions: Prescription[]; notes?: OrderNotes };
+type Props = {
+  values?: PatientDetailsValues;
+  prescriptions: Prescription[];
+  notes?: OrderNotes;
+  onToggleHour?: (row: number, hour: string) => void;
+};
 
-export const PrescriptionChart = ({ values, prescriptions, notes }: Props) => (
+export const PrescriptionChart = ({ values, prescriptions, notes, onToggleHour }: Props) => (
   <>
     <h1>Карта проведения реанимации и интенсивной терапии</h1>
     <table className="patient-chart" aria-label="Данные пациента и подписи">
@@ -89,6 +94,7 @@ export const PrescriptionChart = ({ values, prescriptions, notes }: Props) => (
     </table>
     <HourlyGrid
       title="Почасовые назначения"
+      onToggleHour={onToggleHour}
       groups={prescriptionSections.map(({ label, start, count }, group) => {
         const items = prescriptions.slice(start, start + count);
         return {
@@ -100,6 +106,7 @@ export const PrescriptionChart = ({ values, prescriptions, notes }: Props) => (
           dashed: group > 0,
           rowGroupIds: items.map((_, index) => prescriptionGroupId(start + index)),
           rowHours: items.map((item) => item.hours),
+          rowTimeEnabled: items.map((item, index) => !!prescriptionText(start + index, item).trim()),
         };
       })}
     />

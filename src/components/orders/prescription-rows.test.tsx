@@ -39,22 +39,26 @@ afterEach(() => {
 });
 
 const row = (index: number) =>
-  document.querySelector<HTMLTableRowElement>(`[data-cell-group="${prescriptionGroupId(index)}"]`)!;
+  document.querySelector(`th[data-cell-group="${prescriptionGroupId(index)}"]`)!.closest('tr')!;
 const close = () => fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
 const fieldLabel = 'Наименование препарата и дозировка';
 const open = async (index: number) => {
   await act(async () => {
-    fireEvent.click(row(index).cells[3]);
+    fireEvent.click(row(index).cells[0]);
   });
   return screen.getByRole('dialog', { name: prescriptionRowTitle(index) });
 };
 
-it('highlights only the hovered prescription row and opens every row independently', async () => {
+it('highlights only the prescription name cell and opens every row independently', async () => {
   render(<BlankForm page="orders" />);
+  fireEvent.mouseOver(row(4).cells[0]);
+  expect([...document.querySelectorAll('[data-group-highlight]')]).toEqual([row(4).cells[0]]);
   fireEvent.mouseOver(row(4).cells[8]);
-  expect([...document.querySelectorAll('[data-group-highlight]')]).toEqual([row(4)]);
-  fireEvent.mouseOver(row(5).cells[1]);
-  expect([...document.querySelectorAll('[data-group-highlight]')]).toEqual([row(5)]);
+  expect(document.querySelector('[data-group-highlight]')).toBeNull();
+  fireEvent.click(row(4).cells[8]);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.mouseOver(row(5).cells[0]);
+  expect([...document.querySelectorAll('[data-group-highlight]')]).toEqual([row(5).cells[0]]);
   for (let index = 0; index < PRESCRIPTION_ROW_COUNT; index++) {
     expect(await open(index)).toBeTruthy();
     close();
@@ -87,6 +91,22 @@ const editRow = async (index: number) => {
   expect(row(index).cells[24].textContent).toBe('н');
   expect(row(index).cells[17].textContent).toBe('н');
   expect(row(index).cells[1].textContent).toBe('');
+  const direct = row(index).cells[3];
+  expect(direct.dataset.prescriptionHour).toBe('10');
+  fireEvent.mouseOver(direct);
+  expect(document.querySelector('[data-group-highlight]')).toBeNull();
+  fireEvent.click(direct);
+  expect(direct.textContent).toBe('н');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.keyDown(direct, { key: 'Enter' });
+  expect(direct.textContent).toBe('');
+  fireEvent.click(direct);
+  expect(direct.textContent).toBe('н');
+  const empty = row(index + 1).cells[3];
+  expect(empty.dataset.prescriptionHour).toBeUndefined();
+  fireEvent.click(empty);
+  expect(empty.textContent).toBe('');
+  expect(screen.queryByRole('dialog')).toBeNull();
   const other = within(await open(index + 1));
   expect((other.getByRole('textbox', { name: fieldLabel }) as HTMLInputElement).value).toBe('');
   expect(other.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('false');
@@ -99,6 +119,7 @@ const editRow = async (index: number) => {
     'Препарат А',
   );
   expect(restored.queryByRole('textbox', { name: 'Способ введения' })).toBeNull();
+  expect(restored.getByRole('button', { name: '10:00' }).getAttribute('aria-pressed')).toBe('true');
   expect(restored.getByRole('button', { name: '07:00' }).getAttribute('aria-pressed')).toBe('true');
   expect(restored.getByRole('button', { name: '24:00' }).getAttribute('aria-pressed')).toBe('true');
 };

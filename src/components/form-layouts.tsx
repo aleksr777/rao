@@ -15,10 +15,12 @@ export const layouts = (
     controlled,
     investigations,
     notes,
+    onToggleHour,
   }: {
     controlled: ControlledMedication[];
     investigations: InvestigationValues;
     notes?: OrderNotes;
+    onToggleHour?: (row: number, hour: string) => void;
   },
 ) => ({
   diaries: { title: 'Дневники', pages: [null], orientation: 'portrait' },
@@ -30,6 +32,7 @@ export const layouts = (
         values={values}
         prescriptions={prescriptions}
         notes={notes}
+        onToggleHour={onToggleHour}
       />,
       <div key="monitoring">
         <MonitoringChart />

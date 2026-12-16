@@ -7,7 +7,7 @@ import {
   type OrderNoteField,
 } from './order-workspace-model';
 import type { PatientDetailsField } from './patient-details-form';
-import type { Prescription } from './prescription-model';
+import { prescriptionText, togglePrescriptionHour, type Prescription } from './prescription-model';
 import type { ControlledMedication } from './controlled-medication-model';
 
 type Edit = (transform: (state: OrderWorkspace) => OrderWorkspace) => void;
@@ -30,6 +30,16 @@ export const orderWorkspaceEditors = (state: OrderWorkspace, edit: Edit) => {
     },
     prescriptions: {
       values: form.prescriptions,
+      toggleHour: (row: number, hour: string) =>
+        edit((current) => {
+          const active = activeOrder(current);
+          const item = active.prescriptions[row];
+          if (!item || !prescriptionText(row, item).trim()) return current;
+          const prescriptions = active.prescriptions.map((value, index) =>
+            index === row ? { ...value, hours: togglePrescriptionHour(value.hours, hour) } : value,
+          );
+          return updateOrder(current, { ...active, prescriptions });
+        }),
       change: (row: number, patch: Partial<Prescription>) =>
         edit((current) => {
           const active = activeOrder(current);

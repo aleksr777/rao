@@ -26,6 +26,7 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
     controlled: controlled.values,
     investigations: investigations.values,
     notes: notes.values,
+    onToggleHour: page === 'orders' && workspace.canEdit ? prescriptions.toggleHour : undefined,
   })[page];
   const { printPageNumber, printPage } = usePagePrint(orientation);
   const [registryOpen, setRegistryOpen] = useSessionState(
