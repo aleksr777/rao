@@ -167,7 +167,6 @@ const send = (response: DatabaseResponse) => {
   const scope = globalThis as unknown as { postMessage: (message: DatabaseResponse) => void };
   scope.postMessage(response);
 };
-
 globalThis.addEventListener('message', (event: MessageEvent<DatabaseRequest>) => {
   void queueDatabaseRequest(async () => {
     assertBrowserDatabaseHealthy();

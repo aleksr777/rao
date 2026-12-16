@@ -73,3 +73,36 @@ it('lists and counts saved orders only for the selected patient, newest date fir
   expect((await getRecipientById(first.id)).orderCount).toBe(2);
   expect((await getRecipientById(second.id)).orderCount).toBe(1);
 });
+
+it('round trips the complete three-page order and updates the same dated archive entry', async () => {
+  const patient = await createRecipient('Тестовый пациент', { medicalRecordNumber: '123' });
+  const form = emptyOrderForm(patient, '2026-12-16');
+  form.patient.diagnosis = 'Тестовый диагноз';
+  form.patient.admissionDate = '2026-12-15';
+  form.patient.weight = '70';
+  form.prescriptions[0] = { medication: 'Препарат А', route: 'внутрь', hours: ['10', '00'] };
+  form.prescriptions[18] = { medication: 'Дозатор А', route: '', hours: ['08'] };
+  form.prescriptions[23] = { medication: 'Инфузия А', route: '', hours: ['12'] };
+  form.investigations = { 'lab:0:0': '2026-12-16', 'lab:1:0': '09:30', 'lab:2:0': '+' };
+  form.controlled[0] = {
+    ...form.controlled[0],
+    date: '2026-12-16',
+    time: '10:00',
+    medication: 'Тестовое назначение',
+    route: 'внутривенно болюсно',
+    prescriber: 'Врач',
+    administrator: 'Исполнитель',
+    notes: 'Примечание',
+  };
+  await saveOrderRecord({ recipient: patient, form });
+  const [original] = await listOrderRecords(patient.id);
+  expect(original.form).toEqual(form);
+  form.patient.diagnosis = 'Уточнённый диагноз';
+  await saveOrderRecord({ recipient: patient, form });
+  const records = await listOrderRecords(patient.id);
+  expect(records).toHaveLength(1);
+  expect(records[0].id).toBe(original.id);
+  expect(records[0].form).toEqual(form);
+  const restored = await loadOrderWorkspace();
+  expect(activeOrder(restored!)).toEqual(form);
+});

@@ -144,7 +144,9 @@ export const RecipientHistoryPanel = ({
               recipient={recipient}
               onSelect={setCategory}
               expanded={expanded}
-              onToggle={(section) => setExpanded((current) => (current === section ? null : section))}
+              onToggle={(section) =>
+                setExpanded((current) => (current === section ? null : section))
+              }
             />
           ) : (
             <>
