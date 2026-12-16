@@ -125,3 +125,31 @@ it('rejects anonymous orders and a form with another patient identity', async ()
   ).rejects.toThrow('Данные пациента не совпадают');
   expect(await listOrderRecords(patient.id)).toEqual([]);
 });
+
+it('merges missing archive dates without replacing the unsaved working form', async () => {
+  const patient = await createRecipient('Тестовый пациент');
+  const first = emptyOrderForm(patient, '2026-12-15');
+  first.patient.diagnosis = 'Архив';
+  await saveOrderRecord({ recipient: patient, form: first });
+  const second = emptyOrderForm(patient, '2026-12-16');
+  await saveOrderRecord({ recipient: patient, form: second });
+  let working = emptyOrderWorkspace(patient);
+  working = changeOrderPatient(working, 'date', '2026-12-16');
+  working = changeOrderPatient(working, 'diagnosis', 'Черновик');
+  await saveOrderWorkspace(working);
+  const restored = (await loadOrderWorkspace())!;
+  expect(activeOrder(restored).patient.diagnosis).toBe('Черновик');
+  const previous = changeOrderPatient(restored, 'date', '2026-12-15');
+  expect(activeOrder(previous).patient.diagnosis).toBe('Архив');
+});
+
+it('does not change the archive timestamp for an identical repeat save', async () => {
+  const patient = await createRecipient('Тестовый пациент');
+  const form = emptyOrderForm(patient, '2026-12-16');
+  vi.spyOn(Date, 'now').mockReturnValue(1000);
+  await saveOrderRecord({ recipient: patient, form });
+  const original = await listOrderRecords(patient.id);
+  vi.mocked(Date.now).mockReturnValue(2000);
+  await saveOrderRecord({ recipient: patient, form });
+  expect(await listOrderRecords(patient.id)).toEqual(original);
+});

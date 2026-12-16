@@ -72,21 +72,12 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
       </label>
       <label className={styles.fullWidth}>
         Фамилия, имя, отчество (при наличии)
-        <FormInput
-          name="fullName"
-          value={values.fullName}
-          readOnly
-        />
+        <FormInput name="fullName" value={values.fullName} readOnly />
       </label>
       <div className={`${styles.birthDateRow} ${styles.fullWidth}`}>
         <label>
           Дата рождения
-          <FormInput
-            name="birthDate"
-            type="date"
-            value={values.birthDate}
-            readOnly
-          />
+          <FormInput name="birthDate" type="date" value={values.birthDate} readOnly />
         </label>
         <AgeResult age={values.age} />
       </div>

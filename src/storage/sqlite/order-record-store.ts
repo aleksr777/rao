@@ -1,5 +1,5 @@
 import { getDatabase, type SqliteDatabase } from './database';
-import { isOrderWorkspace } from '../../components/orders/order-workspace-validation';
+import { isOrderForm, isOrderWorkspace } from '../../components/orders/order-workspace-validation';
 import { forgetOrderRecipient } from '../../components/orders/order-workspace-recipient';
 import {
   emptyOrderWorkspace,
@@ -21,27 +21,29 @@ export const loadOrderWorkspace = async (): Promise<OrderWorkspace | null> => {
     rowMode: 'object',
     returnValue: 'resultRows',
   }) as StoredRow[];
-  if (draft.length) {
-    const parsed: unknown = JSON.parse(draft[0].valuesJson);
-    if (isOrderWorkspace(parsed)) return parsed;
-  }
+  const parsed: unknown = draft.length ? JSON.parse(draft[0].valuesJson) : null;
+  if (draft.length && !isOrderWorkspace(parsed))
+    throw new Error('Не удалось восстановить рабочий бланк. Данные не перезаписаны.');
+  const working = isOrderWorkspace(parsed) ? parsed : null;
   const rows = db.exec({
     sql: `SELECT values_json AS valuesJson FROM order_records
       WHERE recipient_id IS NOT NULL ORDER BY updated_at DESC, id DESC`,
     rowMode: 'object',
     returnValue: 'resultRows',
   }) as StoredRow[];
-  if (!rows.length) return null;
+  if (!rows.length) return working;
   const latest = JSON.parse(rows[0].valuesJson) as SavedOrder;
-  const state = emptyOrderWorkspace(latest.recipient);
+  const state = working
+    ? { ...working, forms: { ...working.forms }, dates: { ...working.dates } }
+    : emptyOrderWorkspace(latest.recipient);
   for (const row of rows) {
     const { recipient, form } = JSON.parse(row.valuesJson) as SavedOrder;
-    if (!recipient) continue;
+    if (!recipient || !isOrderForm(form)) continue;
     const key = formKey(recipient, form.patient.date);
     state.forms[key] ??= form;
     state.dates[patientKey(recipient)] ??= form.patient.date;
   }
-  state.date = latest.form.patient.date;
+  if (!working) state.date = latest.form.patient.date;
   return state;
 };
 
@@ -56,7 +58,7 @@ export const saveOrderWorkspace = async (state: OrderWorkspace) => {
 
 export const saveOrderRecord = async ({ recipient, form }: SavedOrder) => {
   if (!recipient) throw new Error('Выберите пациента из базы данных.');
-  if (!canSaveOrder(form, recipient)) throw new Error('Проверьте пациента и дату назначений.');
+  if (!isOrderForm(form) || !canSaveOrder(form, recipient)) throw new Error('Проверьте пациента и дату назначений.');
   const db = await getDatabase();
   const rows = db.exec({
     sql: 'SELECT full_name AS fullName, profile_json AS profileJson FROM recipients WHERE id = $id',
@@ -76,7 +78,8 @@ export const saveOrderRecord = async ({ recipient, form }: SavedOrder) => {
     sql: `INSERT INTO order_records (patient_key, recipient_id, date, values_json, updated_at)
           VALUES ($key, $recipient, $date, $values, $now)
           ON CONFLICT(patient_key, date) DO UPDATE SET
-            values_json = excluded.values_json, updated_at = excluded.updated_at`,
+            values_json = excluded.values_json, updated_at = excluded.updated_at
+          WHERE order_records.values_json <> excluded.values_json`,
     bind: {
       $key: `recipient:${recipient.id}`,
       $recipient: recipient.id,

@@ -78,11 +78,16 @@ export const changeOrderDate = (state: OrderWorkspace, date: string): OrderWorks
     date,
     dates: { ...state.dates, [patientKey(state.recipient)]: date },
   };
-  if (state.forms[formKey(state.recipient, date)]) return next;
+  const forms = { ...state.forms };
+  // An undated draft is consumed once, not reused for later treatment dates.
+  if (!state.date && date && !forms[formKey(state.recipient, date)])
+    delete forms[formKey(state.recipient, '')];
+  const destination = { ...next, forms };
+  if (date && forms[formKey(state.recipient, date)]) return destination;
   const form = state.date
     ? { ...emptyOrderForm(state.recipient, date), patient: { ...previous.patient, date } }
     : { ...previous, patient: { ...previous.patient, date } };
-  return updateOrder(next, form);
+  return updateOrder(destination, form);
 };
 
 export const changeOrderPatient = (
