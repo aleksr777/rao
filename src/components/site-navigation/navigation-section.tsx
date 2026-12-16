@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { formHref, type AppPage } from './form-pages';
 import styles from './site-navigation.module.css';
 
@@ -7,17 +6,20 @@ type Props = {
   label: string;
   current: AppPage;
   pages: readonly { id: AppPage; label: string }[];
+  expanded: boolean;
+  onToggle: () => void;
   onNavigate: () => void;
 };
 
-export const NavigationSection = ({ id, label, current, pages, onNavigate }: Props) => {
-  const active = pages.some((page) => page.id === current);
-  const [expanded, setExpanded] = useState(active);
-
-  useEffect(() => {
-    if (active) setExpanded(true);
-  }, [active, current]);
-
+export const NavigationSection = ({
+  id,
+  label,
+  current,
+  pages,
+  expanded,
+  onToggle,
+  onNavigate,
+}: Props) => {
   return (
     <>
       <button
@@ -25,7 +27,7 @@ export const NavigationSection = ({ id, label, current, pages, onNavigate }: Pro
         className={`${styles.link} ${styles.sectionToggle}`}
         aria-expanded={expanded}
         aria-controls={`${id}-links`}
-        onClick={() => setExpanded((value) => !value)}
+        onClick={onToggle}
       >
         {label}
       </button>

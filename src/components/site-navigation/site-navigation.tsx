@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { transfusionPages, wardPages, type AppPage } from './form-pages';
+import { isWardPage, transfusionPages, wardPages, type AppPage } from './form-pages';
 import { NavigationSection } from './navigation-section';
 import styles from './site-navigation.module.css';
 
+type Section = 'ward' | 'transfusion';
+
 export const SiteNavigation = ({ current }: { current: AppPage }) => {
   const [open, setOpen] = useState(false);
+  const [expandedSection, setExpandedSection] = useState<Section | null>(() =>
+    isWardPage(current) ? 'ward' : 'transfusion',
+  );
   const panel = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setExpandedSection(isWardPage(current) ? 'ward' : 'transfusion');
+  }, [current]);
+
+  const toggleSection = (section: Section) =>
+    setExpandedSection((expanded) => (expanded === section ? null : section));
 
   useEffect(() => {
     if (!open) return;
@@ -55,6 +67,8 @@ export const SiteNavigation = ({ current }: { current: AppPage }) => {
           label="Реанимация"
           current={current}
           pages={wardPages}
+          expanded={expandedSection === 'ward'}
+          onToggle={() => toggleSection('ward')}
           onNavigate={() => setOpen(false)}
         />
         <NavigationSection
@@ -62,6 +76,8 @@ export const SiteNavigation = ({ current }: { current: AppPage }) => {
           label="Трансфузия"
           current={current}
           pages={transfusionPages}
+          expanded={expandedSection === 'transfusion'}
+          onToggle={() => toggleSection('transfusion')}
           onNavigate={() => setOpen(false)}
         />
       </div>
