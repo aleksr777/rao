@@ -6,7 +6,7 @@ import { formatStayDay } from './stay-day';
 import { formatWeight } from './weight';
 import { formatAllergies } from './allergies';
 import {
-  hasAdministrationRoute,
+  prescriptionText,
   prescriptionGroupId,
   prescriptionSections,
   type Prescription,
@@ -93,11 +93,7 @@ export const PrescriptionChart = ({ values, prescriptions, notes }: Props) => (
         const items = prescriptions.slice(start, start + count);
         return {
           rows: items.map((item, index) =>
-            [
-              index === 0 ? label : '',
-              item.medication,
-              hasAdministrationRoute(start) ? item.route : '',
-            ]
+            [index === 0 ? label : '', prescriptionText(start + index, item)]
               .filter(Boolean)
               .join(' '),
           ),

@@ -21,7 +21,11 @@ const getSection = (row: number) => {
   return section;
 };
 
-export const hasAdministrationRoute = (row: number) => getSection(row).group === 'prescriptions';
+// Preserve legacy administration routes in the free-text main prescription.
+export const prescriptionText = (row: number, value: Prescription) =>
+  [value.medication, getSection(row).group === 'prescriptions' ? value.route : '']
+    .filter(Boolean)
+    .join(' ');
 
 export const prescriptionGroupId = (row: number) => {
   const { group, start } = getSection(row);

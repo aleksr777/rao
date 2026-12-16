@@ -1,10 +1,8 @@
 import Modal from '../modal/modal';
 import { FormInput } from '../form-input/form-input';
-import { SavedOptionsField } from '../transfusion-protocol/saved-options-field';
 import ui from '../../styles/ui';
 import {
-  administrationRoutes,
-  hasAdministrationRoute,
+  prescriptionText,
   hours,
   prescriptionRowTitle,
   type Prescription,
@@ -30,23 +28,10 @@ export const PrescriptionModal = ({ row, value, onChange, onClose }: Props) => (
         <FormInput
           id="prescription-medication"
           name="medication"
-          value={value.medication}
-          onChange={(event) => onChange({ medication: event.target.value })}
+          value={prescriptionText(row, value)}
+          onChange={(event) => onChange({ medication: event.target.value, route: '' })}
         />
       </div>
-      {hasAdministrationRoute(row) && (
-        <div>
-          <div className={ui.fieldLabel}>Способ введения</div>
-          <SavedOptionsField
-            name="administrationRoute"
-            label="Способ введения"
-            category="ordersAdministrationRoute"
-            value={value.route}
-            fixedOptions={administrationRoutes}
-            onChange={(route) => onChange({ route })}
-          />
-        </div>
-      )}
       <div>
         <div className={ui.fieldLabel} id="prescription-hours-label">
           Время введения

@@ -7,7 +7,7 @@ import { cacheOrderWorkspace } from '../../storage/order-workspace-session';
 import { readCurrentRecipient } from '../../storage/repositories/current-recipient';
 import { changeOrderPatient, emptyOrderWorkspace } from './order-workspace-model';
 import { selectTestOrderPatient } from './order-test-patient';
-import printStyles from '../../index.css?raw';
+import { readFileSync } from 'node:fs';
 
 afterEach(() => {
   cleanup();
@@ -27,7 +27,9 @@ it('keeps save notices outside the printable sheets and prints each selected she
   const notice = await screen.findByText('Бланк сохранён');
   const paper = document.querySelector<HTMLElement>('.blank-sheets')!;
   expect(notice.matches('.app-shell[data-ward-form] > :not(.blank-sheets)')).toBe(true);
-  expect(printStyles).toContain('.app-shell[data-ward-form] > :not(.blank-sheets)');
+  expect(readFileSync('src/index.css', 'utf8')).toContain(
+    '.app-shell[data-ward-form] > :not(.blank-sheets)',
+  );
   expect(paper.contains(notice)).toBe(false);
 
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
