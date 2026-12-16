@@ -58,26 +58,20 @@ it('opens a modal with the screenshot title for each of the nine groups', () => 
   expect(document.querySelectorAll('.blank-sheets > section')).toHaveLength(3);
 });
 
-it('shows edited patient data in the chart and restores it after remount', () => {
+it('shows edited ward data in the chart and restores it after remount', () => {
   const view = render(<BlankForm page="orders" />);
   fireEvent.click(document.querySelector<HTMLElement>('[data-cell-group="patientDetails"]')!);
   const dialog = screen.getByRole('dialog', { name: 'Основные данные' });
-  fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="medicalRecordNumber"]')!, {
-    target: { value: '4567' },
-  });
-  fireEvent.change(dialog.querySelector<HTMLTextAreaElement>('[name="diagnosis"]')!, {
-    target: { value: 'Тестовый диагноз' },
+  fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="weight"]')!, {
+    target: { value: '70.5' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
   expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
-    '4567',
-  );
-  expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
-    'Тестовый диагноз',
+    'Масса тела: 70,5 кг',
   );
   view.unmount();
   render(<BlankForm page="orders" />);
   expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(
-    '4567',
+    'Масса тела: 70,5 кг',
   );
 });

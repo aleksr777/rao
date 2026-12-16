@@ -5,9 +5,10 @@ import { PrescriptionModal } from './prescription-modal';
 import { ControlledMedicationModal } from './controlled-medication-modal';
 import { getPrescriptionRow } from './prescription-model';
 import { getControlledMedicationRow } from './controlled-medication-model';
+import type { OrderPatientActions } from './order-patient-summary';
 import type { orderWorkspaceEditors } from './order-workspace-editors';
 
-type Props = ReturnType<typeof orderWorkspaceEditors> & {
+type Props = ReturnType<typeof orderWorkspaceEditors> & OrderPatientActions & {
   group: string | null;
   onClose: () => void;
 };
@@ -19,6 +20,7 @@ export const OrderEditor = ({
   controlled,
   investigations,
   onClose,
+  ...patientActions
 }: Props) => {
   if (group === 'investigations')
     return (
@@ -57,6 +59,7 @@ export const OrderEditor = ({
       group={group}
       values={patient.values}
       onChange={patient.change}
+      {...patientActions}
       onClose={onClose}
     />
   ) : null;

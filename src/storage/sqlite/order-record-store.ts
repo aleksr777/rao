@@ -58,7 +58,8 @@ export const saveOrderWorkspace = async (state: OrderWorkspace) => {
 
 export const saveOrderRecord = async ({ recipient, form }: SavedOrder) => {
   if (!recipient) throw new Error('Выберите пациента из базы данных.');
-  if (!isOrderForm(form) || !canSaveOrder(form, recipient)) throw new Error('Проверьте пациента и дату назначений.');
+  if (!isOrderForm(form) || !canSaveOrder(form, recipient))
+    throw new Error('Проверьте пациента и дату назначений.');
   const db = await getDatabase();
   const rows = db.exec({
     sql: 'SELECT full_name AS fullName, profile_json AS profileJson FROM recipients WHERE id = $id',

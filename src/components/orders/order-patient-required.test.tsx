@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
 import { BlankForm } from '../blank-form';
 import { useOrderWorkspace } from './use-order-workspace';
 import { selectTestOrderPatient } from './order-test-patient';
+
+vi.mock('../modal/modal', () => ({
+  default: ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <div role="dialog" aria-label={title}>
+      {children}
+    </div>
+  ),
+}));
 
 afterEach(() => {
   cleanup();
@@ -11,7 +19,7 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-it('blocks all order editors and saving until a patient is selected', () => {
+it('allows patient selection but blocks clinical editors and saving without a patient', () => {
   render(<BlankForm page="orders" />);
   expect(
     screen.getByText('Выберите пациента из базы данных для заполнения назначений.'),
@@ -19,15 +27,15 @@ it('blocks all order editors and saving until a patient is selected', () => {
   expect((screen.getByRole('button', { name: 'Сохранить' }) as HTMLButtonElement).disabled).toBe(
     true,
   );
-  for (const group of [
-    'patientDetails',
-    'prescriptions:0',
-    'investigations',
-    'controlledMedications:0',
-  ]) {
+  for (const group of ['prescriptions:0', 'investigations', 'controlledMedications:0']) {
     fireEvent.click(document.querySelector(`[data-cell-group="${group}"]`)!);
     expect(screen.queryByRole('dialog')).toBeNull();
   }
+  fireEvent.click(document.querySelector('[data-cell-group="patientDetails"]')!);
+  const dialog = within(screen.getByRole('dialog', { name: 'Основные данные' }));
+  expect(dialog.getByRole('button', { name: 'Новый пациент' })).toBeTruthy();
+  expect(dialog.getByRole('button', { name: 'База данных пациентов' })).toBeTruthy();
+  expect(dialog.queryByRole('group', { name: 'Данные реанимационного отделения' })).toBeNull();
 });
 
 it('rejects unbound edits and prevents overwriting the selected patient identity', () => {

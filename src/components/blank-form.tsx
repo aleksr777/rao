@@ -1,6 +1,8 @@
 import { layouts } from './form-layouts';
 import { GroupedPaper } from './grouped-paper/grouped-paper';
 import { OrderEditor } from './orders/order-editor';
+import { isOrderPatientGroup } from './orders/order-group-titles';
+import type { RecipientRecord } from '../storage/repositories/recipients';
 import { isOrderEditorGroup } from './orders/order-editor-group';
 import { useOrderWorkspace } from './orders/use-order-workspace';
 import { switchCurrentRecipient } from '../storage/repositories/current-recipient';
@@ -31,6 +33,28 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
     isBoolean,
   );
 
+  const openRecipients = () => setRegistryOpen(true);
+  const selectRecipient = async (record: RecipientRecord) => {
+    try {
+      await switchCurrentRecipient(record);
+      const { id, fullName, profile } = record;
+      if (!isOrderPatientGroup(activeGroup)) setActiveGroup(null);
+      workspace.selectRecipient({ id, fullName, profile });
+      return true;
+    } catch (error) {
+      console.error('Не удалось выбрать пациента:', error);
+      return false;
+    }
+  };
+  const disconnectRecipient = () => {
+    if (!isOrderPatientGroup(activeGroup)) setActiveGroup(null);
+    workspace.selectRecipient(null);
+  };
+  const canOpenGroup = (group: string) =>
+    page === 'orders' &&
+    isOrderEditorGroup(group) &&
+    (workspace.canEdit || (!recipient && isOrderPatientGroup(group)));
+
   if (page === 'orders' && !workspace.ready)
     return (
       <main className="app-shell" role="status">
@@ -48,8 +72,8 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
             recipientAbo={recipient?.profile.recipientAbo}
             recipientRh={recipient?.profile.recipientRh}
             currentRecipientAvailable={Boolean(recipient)}
-            onOpenCurrentRecipient={() => setRegistryOpen(true)}
-            onOpenRecipients={() => setRegistryOpen(true)}
+            onOpenCurrentRecipient={openRecipients}
+            onOpenRecipients={openRecipients}
           />
           <PrintActions
             pageCount={pages.length}
@@ -74,11 +98,12 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
       )}
       <GroupedPaper
         className="blank-sheets"
-        readOnly={page !== 'orders' || !workspace.canEdit}
+        readOnly={page !== 'orders' || workspace.identityConflict}
+        canOpenGroup={canOpenGroup}
         printPageNumber={printPageNumber}
         orientation={orientation}
         onOpenGroup={(group) => {
-          if (page === 'orders' && isOrderEditorGroup(group)) setActiveGroup(group);
+          if (canOpenGroup(group)) setActiveGroup(group);
         }}
       >
         {(!workspace.identityConflict || page !== 'orders') &&
@@ -95,9 +120,13 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
             </section>
           ))}
       </GroupedPaper>
-      {page === 'orders' && workspace.canEdit && (
+      {page === 'orders' && activeGroup && canOpenGroup(activeGroup) && (
         <OrderEditor
           group={activeGroup}
+          recipient={recipient}
+          onOpenRecipients={openRecipients}
+          onSelectRecipient={selectRecipient}
+          onRecipientDisconnected={disconnectRecipient}
           patient={patient}
           prescriptions={prescriptions}
           controlled={controlled}
@@ -109,26 +138,12 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
         <RecipientDatabaseModal
           initialRecipientId={recipient?.id}
           onClose={() => setRegistryOpen(false)}
-          onUseRecipient={async (record) => {
-            try {
-              await switchCurrentRecipient(record);
-              const { id, fullName, profile } = record;
-              setActiveGroup(null);
-              workspace.selectRecipient({ id, fullName, profile });
-              return true;
-            } catch (error) {
-              console.error('Не удалось выбрать пациента:', error);
-              return false;
-            }
-          }}
+          onUseRecipient={selectRecipient}
           onRecipientDeleted={(id) => {
             setActiveGroup(null);
             workspace.forgetRecipient(id);
           }}
-          onRecipientDisconnected={() => {
-            setActiveGroup(null);
-            workspace.selectRecipient(null);
-          }}
+          onRecipientDisconnected={disconnectRecipient}
         />
       )}
     </main>
