@@ -15,7 +15,11 @@ export const layouts = (
     controlled,
     investigations,
     notes,
-  }: { controlled: ControlledMedication[]; investigations: InvestigationValues; notes?: OrderNotes },
+  }: {
+    controlled: ControlledMedication[];
+    investigations: InvestigationValues;
+    notes?: OrderNotes;
+  },
 ) => ({
   diaries: { title: 'Дневники', pages: [null], orientation: 'portrait' },
   orders: {

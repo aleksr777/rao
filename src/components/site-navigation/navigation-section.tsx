@@ -1,3 +1,4 @@
+import { AnimatedReveal } from '../animated-reveal/animated-reveal';
 import { formHref, type AppPage } from './form-pages';
 import styles from './site-navigation.module.css';
 
@@ -21,7 +22,7 @@ export const NavigationSection = ({
   onNavigate,
 }: Props) => {
   return (
-    <>
+    <div className={styles.section}>
       <button
         type="button"
         className={`${styles.link} ${styles.sectionToggle}`}
@@ -31,19 +32,21 @@ export const NavigationSection = ({
       >
         {label}
       </button>
-      <div id={`${id}-links`} className={styles.submenu} hidden={!expanded}>
-        {pages.map((page) => (
-          <a
-            key={page.id}
-            href={formHref(page.id)}
-            className={styles.link}
-            aria-current={page.id === current ? 'page' : undefined}
-            onClick={onNavigate}
-          >
-            {page.label}
-          </a>
-        ))}
-      </div>
-    </>
+      <AnimatedReveal id={`${id}-links`} open={expanded}>
+        <div className={styles.submenu}>
+          {pages.map((page) => (
+            <a
+              key={page.id}
+              href={formHref(page.id)}
+              className={styles.link}
+              aria-current={page.id === current ? 'page' : undefined}
+              onClick={onNavigate}
+            >
+              {page.label}
+            </a>
+          ))}
+        </div>
+      </AnimatedReveal>
+    </div>
   );
 };

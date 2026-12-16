@@ -11,9 +11,17 @@ it('keeps only one menu section open and restores the active section on navigati
   const links = () => within(screen.getByRole('navigation')).getAllByRole('link');
   const registration = 'Лист регистрации трансфузии';
   expect(wardToggle().getAttribute('aria-expanded')).toBe('true');
+  const wardReveal = document.getElementById(wardToggle().getAttribute('aria-controls')!)!;
+  const transfusionReveal = document.getElementById(toggle().getAttribute('aria-controls')!)!;
+  expect(wardReveal.hasAttribute('data-animated-reveal')).toBe(true);
+  expect(transfusionReveal.hasAttribute('data-animated-reveal')).toBe(true);
+  expect(wardReveal.getAttribute('aria-hidden')).toBe('false');
+  expect(transfusionReveal.getAttribute('aria-hidden')).toBe('true');
   expect(links().map((link) => link.textContent)).toEqual(['Дневники', 'Назначения']);
   fireEvent.click(wardToggle());
   expect(screen.queryByRole('link', { name: 'Назначения' })).toBeNull();
+  expect(wardReveal.getAttribute('aria-hidden')).toBe('true');
+  expect(wardReveal.inert).toBe(true);
   fireEvent.click(wardToggle());
   fireEvent.click(toggle());
   expect(wardToggle().getAttribute('aria-expanded')).toBe('false');

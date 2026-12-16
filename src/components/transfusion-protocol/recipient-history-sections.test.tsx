@@ -23,13 +23,20 @@ it('expands one archive section at a time and restores it when returning from a 
   const transfusion = within(screen.getByRole('region', { name: 'Трансфузия' }));
   expect(ward.queryByRole('button', { name: /^Дневники/ })).toBeNull();
   expect(transfusion.queryByRole('button', { name: /^Протоколы/ })).toBeNull();
-  fireEvent.click(ward.getByRole('button', { name: 'Реанимация' }));
+  const wardToggle = ward.getByRole('button', { name: 'Реанимация' });
+  const reveal = document.getElementById(wardToggle.getAttribute('aria-controls')!)!;
+  expect(reveal.hasAttribute('data-animated-reveal')).toBe(true);
+  expect(reveal.getAttribute('aria-hidden')).toBe('true');
+  fireEvent.click(wardToggle);
+  expect(reveal.getAttribute('aria-hidden')).toBe('false');
   expect((ward.getByRole('button', { name: /^Дневники/ }) as HTMLButtonElement).disabled).toBe(
     true,
   );
   expect(ward.getByRole('button', { name: /^Назначения/ }).textContent).toContain('Сохранено: 2');
   fireEvent.click(transfusion.getByRole('button', { name: 'Трансфузия' }));
   expect(ward.queryByRole('button', { name: /^Назначения/ })).toBeNull();
+  expect(reveal.getAttribute('aria-hidden')).toBe('true');
+  expect(reveal.inert).toBe(true);
   expect(transfusion.getAllByRole('button')).toHaveLength(5);
   fireEvent.click(transfusion.getByRole('button', { name: 'Трансфузия' }));
   expect(transfusion.queryByRole('button', { name: /^Протоколы/ })).toBeNull();

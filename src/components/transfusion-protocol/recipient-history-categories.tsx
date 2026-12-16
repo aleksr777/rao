@@ -1,4 +1,5 @@
 import { useId, type PropsWithChildren } from 'react';
+import { AnimatedReveal } from '../animated-reveal/animated-reveal';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
 import styles from './recipient-database.module.css';
 
@@ -31,9 +32,9 @@ const CategorySection = ({
         {label}
         <span className={styles.sectionChevron} aria-hidden="true" />
       </button>
-      <div id={id} hidden={!expanded}>
+      <AnimatedReveal id={id} open={expanded}>
         {children}
-      </div>
+      </AnimatedReveal>
     </section>
   );
 };

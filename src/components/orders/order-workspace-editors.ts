@@ -21,7 +21,10 @@ export const orderWorkspaceEditors = (state: OrderWorkspace, edit: Edit) => {
         edit((current) => changeOrderPatient(current, field, value)),
     },
     notes: {
-      values: { nutrition: form.nutrition ?? '', respiratorySupport: form.respiratorySupport ?? '' },
+      values: {
+        nutrition: form.nutrition ?? '',
+        respiratorySupport: form.respiratorySupport ?? '',
+      },
       change: (field: OrderNoteField, value: string) =>
         edit((current) => updateOrder(current, { ...activeOrder(current), [field]: value })),
     },

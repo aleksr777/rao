@@ -4,10 +4,12 @@ import styles from './animated-reveal.module.css';
 
 export const AnimatedReveal = ({
   open,
+  id,
   contentKey,
   children,
 }: PropsWithChildren<{
   open: boolean;
+  id?: string;
   contentKey?: string | number;
 }>) => {
   const [present, setPresent] = useState(open);
@@ -19,7 +21,7 @@ export const AnimatedReveal = ({
   }, [open]);
   useRevealMotion(root, { open, present, contentKey }, () => setPresent(false));
   return (
-    <div ref={root} className={styles.reveal} data-animated-reveal aria-hidden={!open}>
+    <div id={id} ref={root} className={styles.reveal} data-animated-reveal aria-hidden={!open}>
       <div className={styles.content}>{present ? lastChildren.current : null}</div>
     </div>
   );
