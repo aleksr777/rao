@@ -11,7 +11,11 @@ import { calculateStayDay } from './stay-day';
 import { orderPatientProfile } from './order-patient-profile';
 import { formatRecipientAge } from '../transfusion-protocol/recipient-demographics';
 
-export type OrderForm = {
+export type OrderNoteField = 'nutrition' | 'respiratorySupport';
+
+export type OrderNotes = Partial<Record<OrderNoteField, string>>;
+
+export type OrderForm = OrderNotes & {
   patient: PatientDetailsValues;
   prescriptions: Prescription[];
   controlled: ControlledMedication[];

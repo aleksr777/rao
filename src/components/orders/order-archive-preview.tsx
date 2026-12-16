@@ -17,6 +17,7 @@ export const OrderArchivePreview = ({
   const { pages } = layouts(calculatedPatient(patient), prescriptions, {
     controlled,
     investigations,
+    notes: { nutrition: record.form.nutrition, respiratorySupport: record.form.respiratorySupport },
   }).orders;
 
   return (

@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BlankForm } from '../blank-form';
 import { useOrderWorkspace } from './use-order-workspace';
@@ -27,7 +35,13 @@ it('allows patient selection but blocks clinical editors and saving without a pa
   expect((screen.getByRole('button', { name: 'Сохранить' }) as HTMLButtonElement).disabled).toBe(
     true,
   );
-  for (const group of ['prescriptions:0', 'investigations', 'controlledMedications:0']) {
+  for (const group of [
+    'nutrition',
+    'respiratorySupport',
+    'prescriptions:0',
+    'investigations',
+    'controlledMedications:0',
+  ]) {
     fireEvent.click(document.querySelector(`[data-cell-group="${group}"]`)!);
     expect(screen.queryByRole('dialog')).toBeNull();
   }

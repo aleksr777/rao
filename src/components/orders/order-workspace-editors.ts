@@ -4,6 +4,7 @@ import {
   changeOrderPatient,
   updateOrder,
   type OrderWorkspace,
+  type OrderNoteField,
 } from './order-workspace-model';
 import type { PatientDetailsField } from './patient-details-form';
 import type { Prescription } from './prescription-model';
@@ -18,6 +19,11 @@ export const orderWorkspaceEditors = (state: OrderWorkspace, edit: Edit) => {
       values: calculatedPatient(form.patient),
       change: (field: PatientDetailsField, value: string) =>
         edit((current) => changeOrderPatient(current, field, value)),
+    },
+    notes: {
+      values: { nutrition: form.nutrition ?? '', respiratorySupport: form.respiratorySupport ?? '' },
+      change: (field: OrderNoteField, value: string) =>
+        edit((current) => updateOrder(current, { ...activeOrder(current), [field]: value })),
     },
     prescriptions: {
       values: form.prescriptions,

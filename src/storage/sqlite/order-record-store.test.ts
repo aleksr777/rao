@@ -80,6 +80,8 @@ it('round trips the complete three-page order and updates the same dated archive
   form.patient.diagnosis = 'Тестовый диагноз';
   form.patient.admissionDate = '2026-12-15';
   form.patient.weight = '70';
+  form.nutrition = 'Энтеральное питание\nПо переносимости';
+  form.respiratorySupport = 'Кислородотерапия';
   form.prescriptions[0] = { medication: 'Препарат А', route: 'внутрь', hours: ['10', '00'] };
   form.prescriptions[18] = { medication: 'Дозатор А', route: '', hours: ['08'] };
   form.prescriptions[23] = { medication: 'Инфузия А', route: '', hours: ['12'] };

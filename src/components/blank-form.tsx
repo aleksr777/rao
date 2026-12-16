@@ -21,10 +21,11 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
       value === null || (typeof value === 'string' && isOrderEditorGroup(value)),
   );
   const workspace = useOrderWorkspace(page === 'orders');
-  const { recipient, patient, prescriptions, controlled, investigations } = workspace;
+  const { recipient, patient, prescriptions, controlled, investigations, notes } = workspace;
   const { title, pages, orientation } = layouts(patient.values, prescriptions.values, {
     controlled: controlled.values,
     investigations: investigations.values,
+    notes: notes.values,
   })[page];
   const { printPageNumber, printPage } = usePagePrint(orientation);
   const [registryOpen, setRegistryOpen] = useSessionState(
@@ -128,6 +129,7 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
           onSelectRecipient={selectRecipient}
           onRecipientDisconnected={disconnectRecipient}
           patient={patient}
+          notes={notes}
           prescriptions={prescriptions}
           controlled={controlled}
           investigations={investigations}

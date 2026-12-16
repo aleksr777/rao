@@ -21,7 +21,9 @@ export const isOrderForm = (value: unknown): value is OrderForm => {
     Array.isArray(form.controlled) &&
     form.controlled.length === CONTROLLED_MEDICATION_ROW_COUNT &&
     isControlledMedicationDrafts({ ...form.controlled }) &&
-    isStringRecord(form.investigations)
+    isStringRecord(form.investigations) &&
+    (form.nutrition === undefined || typeof form.nutrition === 'string') &&
+    (form.respiratorySupport === undefined || typeof form.respiratorySupport === 'string')
   );
 };
 
