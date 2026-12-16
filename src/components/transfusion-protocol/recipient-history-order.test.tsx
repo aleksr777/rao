@@ -41,6 +41,7 @@ it('orders protocols by each transfusion date and time, including the time on th
     },
   ];
   render(<RecipientHistoryPanel {...handlers} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Трансфузия' }));
   fireEvent.click(screen.getByRole('button', { name: /^Протоколы трансфузии/ }));
   expect(listedIds()).toEqual([3, 1, 5, 2, 4]);
   const rows = screen.getAllByRole('listitem');
@@ -79,6 +80,7 @@ it.each([
     handlers[category] = withSaveTimes(handlers[category][0]);
   }
   render(<RecipientHistoryPanel {...handlers} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Трансфузия' }));
   fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }));
   expect(listedIds()).toEqual([2, 1, 3]);
   expect(

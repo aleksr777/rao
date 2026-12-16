@@ -1,3 +1,4 @@
+import { useId, type PropsWithChildren } from 'react';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
 import styles from './recipient-database.module.css';
 
@@ -8,11 +9,44 @@ export type RecordCategory =
   | 'individual-selection-directions'
   | 'component-requests';
 
+export type ArchiveSection = 'ward' | 'transfusion';
+
+const CategorySection = ({
+  label,
+  expanded,
+  onToggle,
+  children,
+}: PropsWithChildren<{ label: string; expanded: boolean; onToggle: () => void }>) => {
+  const id = useId();
+  return (
+    <section aria-labelledby={`${id}-heading`}>
+      <button
+        id={`${id}-heading`}
+        type="button"
+        className={styles.sectionToggle}
+        aria-expanded={expanded}
+        aria-controls={id}
+        onClick={onToggle}
+      >
+        {label}
+        <span className={styles.sectionChevron} aria-hidden="true" />
+      </button>
+      <div id={id} hidden={!expanded}>
+        {children}
+      </div>
+    </section>
+  );
+};
+
 export const RecipientHistoryCategories = ({
   recipient,
   onSelect,
+  expanded,
+  onToggle,
 }: {
   recipient: RecipientRecord;
+  expanded: ArchiveSection | null;
+  onToggle: (section: ArchiveSection) => void;
   onSelect: (category: RecordCategory) => void;
 }) => {
   const transfusionCategories = [
@@ -36,25 +70,31 @@ export const RecipientHistoryCategories = ({
 
   return (
     <div className={styles.categorySections} aria-label="Категории бланков">
-      <section aria-labelledby="ward-archive-heading">
-        <h4 id="ward-archive-heading" className={styles.sectionHeading}>
-          Реанимация
-        </h4>
+      <CategorySection
+        label="Реанимация"
+        expanded={expanded === 'ward'}
+        onToggle={() => onToggle('ward')}
+      >
         <div className={styles.categories}>
           <button type="button" className={styles.categoryButton} disabled>
             <span className={styles.categoryTitle}>Дневники</span>
             <span className={styles.categoryMeta}>Сохранение пока недоступно</span>
           </button>
-          <button type="button" className={styles.categoryButton} onClick={() => onSelect('orders')}>
+          <button
+            type="button"
+            className={styles.categoryButton}
+            onClick={() => onSelect('orders')}
+          >
             <span className={styles.categoryTitle}>Назначения</span>
             <span className={styles.categoryMeta}>Сохранено: {recipient.orderCount ?? 0}</span>
           </button>
         </div>
-      </section>
-      <section aria-labelledby="transfusion-archive-heading">
-        <h4 id="transfusion-archive-heading" className={styles.sectionHeading}>
-          Трансфузия
-        </h4>
+      </CategorySection>
+      <CategorySection
+        label="Трансфузия"
+        expanded={expanded === 'transfusion'}
+        onToggle={() => onToggle('transfusion')}
+      >
         <div className={styles.categories}>
           {transfusionCategories.map(({ id, title, count }) => (
             <button
@@ -68,7 +108,7 @@ export const RecipientHistoryCategories = ({
             </button>
           ))}
         </div>
-      </section>
+      </CategorySection>
     </div>
   );
 };

@@ -15,6 +15,7 @@ import type { SavedDocumentListLocation } from '../saved-document/saved-document
 import type { SavedDocumentMode } from '../saved-document/use-document-state';
 import {
   RecipientHistoryCategories,
+  type ArchiveSection,
   type RecordCategory,
 } from './recipient-history-categories';
 import { OrderArchivePanel } from '../orders/order-archive-panel';
@@ -74,6 +75,9 @@ export const RecipientHistoryPanel = ({
       ? CATEGORY_BY_KIND[initialList.kind]
       : null;
   const [category, setCategory] = useState<RecordCategory | null>(restoredCategory);
+  const [expanded, setExpanded] = useState<ArchiveSection | null>(
+    restoredCategory ? 'transfusion' : null,
+  );
   const demographics = recipient
     ? [
         recipient.profile.recipientBirthDate
@@ -89,6 +93,7 @@ export const RecipientHistoryPanel = ({
     : '';
   useEffect(() => {
     setCategory(restoredCategory);
+    setExpanded(restoredCategory ? 'transfusion' : null);
   }, [recipient?.id, restoredCategory]);
 
   const requestRecords =
@@ -135,7 +140,12 @@ export const RecipientHistoryPanel = ({
           </div>
 
           {category === null ? (
-            <RecipientHistoryCategories recipient={recipient} onSelect={setCategory} />
+            <RecipientHistoryCategories
+              recipient={recipient}
+              onSelect={setCategory}
+              expanded={expanded}
+              onToggle={(section) => setExpanded((current) => (current === section ? null : section))}
+            />
           ) : (
             <>
               <div className={styles.categoryHeader}>
@@ -167,7 +177,8 @@ export const RecipientHistoryPanel = ({
                       ? [...records].sort(compareProtocolRecords).map((record) => ({
                           id: record.id,
                           summary: <TransfusionRecordSummary values={record.values} />,
-                          onOpen: (mode: SavedDocumentMode) => onOpenRecord(record, recipient, mode),
+                          onOpen: (mode: SavedDocumentMode) =>
+                            onOpenRecord(record, recipient, mode),
                           onDelete: () => onDeleteRecord(record),
                         }))
                       : category === 'registrations'
@@ -183,7 +194,8 @@ export const RecipientHistoryPanel = ({
                         : [...requestRecords].sort(compareSavedRecords).map((record) => ({
                             id: record.id,
                             summary: <BloodRequestRecordSummary record={record} />,
-                            onOpen: (mode: SavedDocumentMode) => requestOpen(record, recipient, mode),
+                            onOpen: (mode: SavedDocumentMode) =>
+                              requestOpen(record, recipient, mode),
                             onDelete: () => onDeleteBloodRequestRecord(record),
                           }))
                   }

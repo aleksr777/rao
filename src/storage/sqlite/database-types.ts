@@ -2,7 +2,6 @@ import type { DatabaseErrorCode } from './database-errors';
 import type { DatabaseStartupStage } from './database-startup';
 
 export type ProtocolValuesRecord = Record<string, string>;
-
 export type DepartmentRecord = {
   id: number;
   name: string;
@@ -115,7 +114,6 @@ export type DatabaseRequest = {
   action: DatabaseAction;
   payload?: unknown;
 };
-
 export type DatabaseResponse = {
   id: number;
   ok: boolean;

@@ -34,6 +34,7 @@ it.each(cases.map(([label, records, open, remove]) => ({ label, records, open, r
     const handlers = props();
     render(<RecipientHistoryPanel {...handlers} />);
     expect(screen.queryByText(/Карточка №/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Трансфузия' }));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }));
     const list = screen.getByRole('list', { name: 'Сохранённые бланки' });
     expect(list.querySelectorAll('input, select, textarea')).toHaveLength(0);
@@ -75,8 +76,11 @@ it.each(cases.map(([label, records, open, remove]) => ({ label, records, open, r
 it('keeps actions under one record, supports keyboard selection and resets on category/patient changes', () => {
   const handlers = props();
   const { rerender } = render(<RecipientHistoryPanel {...handlers} />);
-  const chooseProtocols = () =>
+  const chooseProtocols = () => {
+    const section = screen.getByRole('button', { name: 'Трансфузия' });
+    if (section.getAttribute('aria-expanded') === 'false') fireEvent.click(section);
     fireEvent.click(screen.getByRole('button', { name: /^Протоколы трансфузии/ }));
+  };
   chooseProtocols();
   const rows = screen.getAllByRole('listitem');
   fireEvent.keyDown(within(rows[0]).getByRole('button'), { key: 'Enter' });
