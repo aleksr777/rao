@@ -224,6 +224,7 @@ body {
     will-change: auto;
   }
   .app-header,
+  .app-shell[data-ward-form] > :not(.blank-sheets),
   dialog {
     display: none !important;
   }
@@ -254,8 +255,12 @@ body {
     min-height: 297mm;
     overflow: hidden;
   }
-  .blank-sheets[data-print-page][data-orientation='landscape'] {
+  html[data-rao-print-rotated] .app-shell[data-ward-form] {
     position: relative;
+  }
+  .blank-sheets[data-print-page][data-orientation='landscape'] {
+    position: absolute;
+    inset: 0;
     width: 210mm;
     height: 297mm;
     overflow: hidden;

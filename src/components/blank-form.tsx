@@ -64,7 +64,7 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
     );
 
   return (
-    <main className="app-shell" aria-label={title}>
+    <main className="app-shell" data-ward-form aria-label={title}>
       <style>{`@page { size: A4 ${printPageNumber !== null && orientation === 'landscape' ? 'portrait' : orientation}; margin: 0; }`}</style>
       <header className="app-header">
         <div className="toolbar-wrap">
