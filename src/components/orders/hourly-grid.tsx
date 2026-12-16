@@ -53,7 +53,9 @@ export const HourlyGrid = ({ title, groups, monitoring, onToggleHour }: Props) =
                 {label}
               </th>
               {hours.map((hour) => {
-                const marked = rowHours?.[index]?.includes(hour) ?? false;
+                const marked = Boolean(
+                  rowTimeEnabled?.[index] && rowHours?.[index]?.includes(hour),
+                );
                 const activate = toggle && row !== null ? () => toggle(row, hour) : undefined;
                 return (
                   <td
