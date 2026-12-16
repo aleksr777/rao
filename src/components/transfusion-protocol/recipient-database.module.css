@@ -133,11 +133,30 @@
   composes: ui-button ui-danger-button ui-compact-button from global;
 }
 
+.categorySections {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: start;
+  gap: 1rem;
+  margin-top: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.sectionHeading {
+  margin: 0 0 0.65rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-text-strong);
+  font-size: var(--ui-font-section);
+}
+
 .categories {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  margin-top: 1rem;
 }
 
 .categoryButton {
@@ -147,6 +166,11 @@
   align-items: flex-start;
   justify-content: center;
   gap: 0.45rem;
+}
+
+.categoryButton:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 
 .categoryTitle {

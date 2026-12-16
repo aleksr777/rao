@@ -11,6 +11,7 @@ import {
 
 const recipientWithDocumentCounts = `
   SELECT r.id, r.full_name AS fullName, r.profile_json AS profileJson,
+    (SELECT COUNT(*) FROM order_records o WHERE o.recipient_id = r.id) AS orderCount,
     (SELECT COUNT(*) FROM protocol_records p WHERE p.recipient_id = r.id) AS protocolCount,
     (SELECT COUNT(*) FROM registration_records rr WHERE rr.recipient_id = r.id)
       AS registrationCount,
@@ -27,6 +28,7 @@ const mapRecipient = (row: Record<string, unknown>): RecipientRecord => ({
   id: Number(row.id),
   fullName: String(row.fullName),
   profile: profileFromValues(parseValues(String(row.profileJson))),
+  orderCount: Number(row.orderCount ?? 0),
   protocolCount: Number(row.protocolCount ?? 0),
   registrationCount: Number(row.registrationCount ?? 0),
   individualSelectionDirectionCount: Number(row.individualSelectionDirectionCount ?? 0),

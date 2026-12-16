@@ -13,6 +13,11 @@ import type {
 } from '../saved-document/saved-document-navigation';
 import type { SavedDocumentListLocation } from '../saved-document/saved-document-list';
 import type { SavedDocumentMode } from '../saved-document/use-document-state';
+import {
+  RecipientHistoryCategories,
+  type RecordCategory,
+} from './recipient-history-categories';
+import { OrderArchivePanel } from '../orders/order-archive-panel';
 import { RecipientRecordList } from './recipient-record-list';
 import { TransfusionRecordSummary } from '../transfusion-record-summary/transfusion-record-summary';
 import { RegistrationRecordSummary } from '../transfusion-registration/registration-record-summary';
@@ -41,8 +46,6 @@ type Props = {
   onDeleteRegistrationRecord: (record: RegistrationRecord) => void;
   onDeleteBloodRequestRecord: (record: BloodRequestRecord) => void;
 };
-type RecordCategory =
-  'protocols' | 'registrations' | 'individual-selection-directions' | 'component-requests';
 const CATEGORY_BY_KIND: Record<SavedDocumentKind, RecordCategory> = {
   protocol: 'protocols',
   registration: 'registrations',
@@ -98,13 +101,15 @@ export const RecipientHistoryPanel = ({
       : onOpenComponentRequestRecord;
 
   const categoryHeading =
-    category === 'protocols'
-      ? 'Протоколы трансфузии'
-      : category === 'registrations'
-        ? 'Листы регистрации трансфузий'
-        : category === 'individual-selection-directions'
-          ? 'Направления на индивидуальный подбор'
-          : 'Заявки в трансфузиологический кабинет';
+    category === 'orders'
+      ? 'Назначения'
+      : category === 'protocols'
+        ? 'Протоколы трансфузии'
+        : category === 'registrations'
+          ? 'Листы регистрации трансфузий'
+          : category === 'individual-selection-directions'
+            ? 'Направления на индивидуальный подбор'
+            : 'Заявки в трансфузиологический кабинет';
 
   return (
     <section className={styles.panel}>
@@ -130,49 +135,7 @@ export const RecipientHistoryPanel = ({
           </div>
 
           {category === null ? (
-            <div className={styles.categories} aria-label="Категории бланков">
-              <button
-                type="button"
-                className={styles.categoryButton}
-                onClick={() => setCategory('protocols')}
-              >
-                <span className={styles.categoryTitle}>Протоколы трансфузии</span>
-                <span className={styles.categoryMeta}>Сохранено: {recipient.protocolCount}</span>
-              </button>
-
-              <button
-                type="button"
-                className={styles.categoryButton}
-                onClick={() => setCategory('registrations')}
-              >
-                <span className={styles.categoryTitle}>Листы регистрации трансфузий</span>
-                <span className={styles.categoryMeta}>
-                  Сохранено: {recipient.registrationCount}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className={styles.categoryButton}
-                onClick={() => setCategory('individual-selection-directions')}
-              >
-                <span className={styles.categoryTitle}>Направления на индивидуальный подбор</span>
-                <span className={styles.categoryMeta}>
-                  Сохранено: {recipient.individualSelectionDirectionCount}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className={styles.categoryButton}
-                onClick={() => setCategory('component-requests')}
-              >
-                <span className={styles.categoryTitle}>Заявки в трансфузиологический кабинет</span>
-                <span className={styles.categoryMeta}>
-                  Сохранено: {recipient.componentRequestCount}
-                </span>
-              </button>
-            </div>
+            <RecipientHistoryCategories recipient={recipient} onSelect={setCategory} />
           ) : (
             <>
               <div className={styles.categoryHeader}>
@@ -186,42 +149,46 @@ export const RecipientHistoryPanel = ({
                 <div className={styles.categoryHeading}>{categoryHeading}</div>
               </div>
 
-              <RecipientRecordList
-                key={`${recipient.id}:${category}`}
-                initialSelectedId={category === restoredCategory ? initialList?.recordId : null}
-                emptyMessage={
-                  category === 'protocols'
-                    ? 'Сохранённых протоколов пока нет.'
-                    : category === 'registrations'
-                      ? 'Сохранённых листов регистрации трансфузий пока нет.'
-                      : 'Сохранённых бланков пока нет.'
-                }
-                records={
-                  category === 'protocols'
-                    ? [...records].sort(compareProtocolRecords).map((record) => ({
-                        id: record.id,
-                        summary: <TransfusionRecordSummary values={record.values} />,
-                        onOpen: (mode: SavedDocumentMode) => onOpenRecord(record, recipient, mode),
-                        onDelete: () => onDeleteRecord(record),
-                      }))
-                    : category === 'registrations'
-                      ? [...registrationRecords].sort(compareSavedRecords).map((record) => ({
+              {category === 'orders' ? (
+                <OrderArchivePanel key={recipient.id} recipientId={recipient.id} />
+              ) : (
+                <RecipientRecordList
+                  key={`${recipient.id}:${category}`}
+                  initialSelectedId={category === restoredCategory ? initialList?.recordId : null}
+                  emptyMessage={
+                    category === 'protocols'
+                      ? 'Сохранённых протоколов пока нет.'
+                      : category === 'registrations'
+                        ? 'Сохранённых листов регистрации трансфузий пока нет.'
+                        : 'Сохранённых бланков пока нет.'
+                  }
+                  records={
+                    category === 'protocols'
+                      ? [...records].sort(compareProtocolRecords).map((record) => ({
                           id: record.id,
-                          summary: (
-                            <RegistrationRecordSummary record={record} protocols={records} />
-                          ),
-                          onOpen: (mode: SavedDocumentMode) =>
-                            onOpenRegistrationRecord(record, recipient, mode),
-                          onDelete: () => onDeleteRegistrationRecord(record),
+                          summary: <TransfusionRecordSummary values={record.values} />,
+                          onOpen: (mode: SavedDocumentMode) => onOpenRecord(record, recipient, mode),
+                          onDelete: () => onDeleteRecord(record),
                         }))
-                      : [...requestRecords].sort(compareSavedRecords).map((record) => ({
-                          id: record.id,
-                          summary: <BloodRequestRecordSummary record={record} />,
-                          onOpen: (mode: SavedDocumentMode) => requestOpen(record, recipient, mode),
-                          onDelete: () => onDeleteBloodRequestRecord(record),
-                        }))
-                }
-              />
+                      : category === 'registrations'
+                        ? [...registrationRecords].sort(compareSavedRecords).map((record) => ({
+                            id: record.id,
+                            summary: (
+                              <RegistrationRecordSummary record={record} protocols={records} />
+                            ),
+                            onOpen: (mode: SavedDocumentMode) =>
+                              onOpenRegistrationRecord(record, recipient, mode),
+                            onDelete: () => onDeleteRegistrationRecord(record),
+                          }))
+                        : [...requestRecords].sort(compareSavedRecords).map((record) => ({
+                            id: record.id,
+                            summary: <BloodRequestRecordSummary record={record} />,
+                            onOpen: (mode: SavedDocumentMode) => requestOpen(record, recipient, mode),
+                            onDelete: () => onDeleteBloodRequestRecord(record),
+                          }))
+                  }
+                />
+              )}
             </>
           )}
         </>

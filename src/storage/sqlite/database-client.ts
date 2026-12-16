@@ -1,6 +1,7 @@
 import { requestDatabase as request, restartDatabaseWorker } from './database-worker-client';
 import type { DatabaseStartupReporter, DatabaseStartupStage } from './database-startup';
 import type { OrderForm, OrderWorkspace } from '../../components/orders/order-workspace-model';
+import type { OrderRecord } from './order-record-list';
 import type { CurrentRecipient } from '../repositories/current-recipient';
 import type {
   BloodRequestRecord,
@@ -55,6 +56,8 @@ const withDatabase = async <T>(action: DatabaseAction, payload?: unknown) => {
 };
 
 export const database = {
+  listOrderRecords: (recipientId: number) =>
+    withDatabase<OrderRecord[]>('orders:list-records', { recipientId }),
   loadOrderWorkspace: () => withDatabase<OrderWorkspace | null>('orders:load'),
   saveOrderWorkspace: (state: OrderWorkspace) => withDatabase<void>('orders:save-workspace', state),
   saveOrderRecord: (recipient: CurrentRecipient | null, form: OrderForm) =>

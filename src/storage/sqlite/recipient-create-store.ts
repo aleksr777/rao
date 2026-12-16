@@ -37,6 +37,7 @@ export const createRecipient = async (
     id: Number(rows[0].id),
     fullName,
     profile,
+    orderCount: 0,
     protocolCount: 0,
     registrationCount: 0,
     individualSelectionDirectionCount: 0,

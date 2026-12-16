@@ -17,6 +17,7 @@ export type RecipientRecord = {
   id: number;
   fullName: string;
   profile: ProtocolValuesRecord;
+  orderCount?: number;
   protocolCount: number;
   registrationCount: number;
   individualSelectionDirectionCount: number;
@@ -82,6 +83,7 @@ export type DatabaseAction =
   | 'saved-options:remember'
   | 'saved-options:rename'
   | 'saved-options:remove'
+  | 'orders:list-records'
   | 'orders:load'
   | 'orders:save-workspace'
   | 'orders:save-record'

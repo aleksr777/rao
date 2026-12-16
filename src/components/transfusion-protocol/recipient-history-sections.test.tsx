@@ -1,0 +1,44 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { RecipientHistoryPanel } from './recipient-history-panel';
+import { props, recipient } from './recipient-history-panel.fixture';
+import { emptyOrderForm } from '../orders/order-workspace-model';
+
+const state = vi.hoisted(() => ({ list: vi.fn() }));
+vi.mock('../../storage/sqlite/database-client', () => ({
+  database: { listOrderRecords: state.list },
+}));
+vi.mock('../orders/order-archive-preview', () => ({
+  OrderArchivePreview: ({ record }: { record: { id: number } }) => (
+    <div>Просмотр назначений {record.id}</div>
+  ),
+}));
+
+afterEach(cleanup);
+
+it('groups ward and transfusion cards and keeps all transfusion categories accessible', () => {
+  render(<RecipientHistoryPanel {...props()} recipient={{ ...recipient, orderCount: 2 }} />);
+  const ward = within(screen.getByRole('region', { name: 'Реанимация' }));
+  const transfusion = within(screen.getByRole('region', { name: 'Трансфузия' }));
+  expect((ward.getByRole('button', { name: /^Дневники/ }) as HTMLButtonElement).disabled).toBe(
+    true,
+  );
+  expect(ward.getByRole('button', { name: 'Назначения Сохранено: 2' })).toBeTruthy();
+  expect(transfusion.getAllByRole('button')).toHaveLength(4);
+  fireEvent.click(transfusion.getByRole('button', { name: /^Протоколы трансфузии/ }));
+  expect(screen.getByRole('list', { name: 'Сохранённые бланки' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '← К категориям' }));
+  expect(screen.getByRole('region', { name: 'Реанимация' })).toBeTruthy();
+});
+
+it('loads the selected patient archive and previews the saved order without editing it', async () => {
+  const form = emptyOrderForm(null, '2026-12-16');
+  state.list.mockResolvedValue([{ id: 8, recipientId: recipient.id, form, updatedAt: 1 }]);
+  render(<RecipientHistoryPanel {...props()} recipient={{ ...recipient, orderCount: 1 }} />);
+  fireEvent.click(screen.getByRole('button', { name: /^Назначения/ }));
+  expect(await screen.findByText('Назначения на 16.12.2026')).toBeTruthy();
+  expect(state.list).toHaveBeenCalledWith(recipient.id);
+  fireEvent.click(screen.getByRole('button', { name: 'Посмотреть' }));
+  expect(screen.getByText('Просмотр назначений 8')).toBeTruthy();
+});

@@ -79,6 +79,7 @@ const dispatchRequest = async (request: DatabaseRequest) => {
       const payload = request.payload as { category: string; id: number };
       return removeSavedOption(payload.category, payload.id);
     }
+    case 'orders:list-records':
     case 'orders:load':
     case 'orders:save-workspace':
     case 'orders:save-record':

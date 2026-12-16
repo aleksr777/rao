@@ -1,5 +1,8 @@
 import sqlite3InitModule, { type Database, type Sqlite3Static } from '@sqlite.org/sqlite-wasm';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { createRecipient } from './recipient-create-store';
+import { getRecipientById } from './recipient-store';
+import { listOrderRecords } from './order-record-list';
 import { initializeSchema } from './database-schema';
 import { loadOrderWorkspace, saveOrderRecord, saveOrderWorkspace } from './order-record-store';
 import {
@@ -52,4 +55,21 @@ it('prioritizes the unsaved working form and rejects anonymous or undated archiv
   workspace = changeOrderPatient(workspace, 'fullName', 'Черновик');
   await saveOrderWorkspace(workspace);
   expect(await loadOrderWorkspace()).toEqual(workspace);
+});
+
+it('lists and counts saved orders only for the selected patient, newest date first', async () => {
+  const first = await createRecipient('Пациент А');
+  const second = await createRecipient('Пациент Б');
+  for (const date of ['2026-12-16', '2026-12-14']) {
+    await saveOrderRecord({ recipient: first, form: emptyOrderForm(first, date) });
+  }
+  await saveOrderRecord({
+    recipient: second,
+    form: emptyOrderForm(second, '2026-12-15'),
+  });
+  const records = await listOrderRecords(first.id);
+  expect(records.map(({ form }) => form.patient.date)).toEqual(['2026-12-16', '2026-12-14']);
+  expect(records.every(({ recipientId }) => recipientId === first.id)).toBe(true);
+  expect((await getRecipientById(first.id)).orderCount).toBe(2);
+  expect((await getRecipientById(second.id)).orderCount).toBe(1);
 });

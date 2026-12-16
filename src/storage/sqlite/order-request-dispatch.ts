@@ -1,8 +1,11 @@
+import { listOrderRecords } from './order-record-list';
 import type { DatabaseRequest } from './database-types';
 import { loadOrderWorkspace, saveOrderRecord, saveOrderWorkspace } from './order-record-store';
 
 export const dispatchOrderRequest = (request: DatabaseRequest) => {
   switch (request.action) {
+    case 'orders:list-records':
+      return listOrderRecords((request.payload as { recipientId: number }).recipientId);
     case 'orders:load':
       return loadOrderWorkspace();
     case 'orders:save-workspace':
