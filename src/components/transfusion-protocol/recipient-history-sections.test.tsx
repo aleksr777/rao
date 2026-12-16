@@ -27,7 +27,7 @@ it('expands one archive section at a time and restores it when returning from a 
   expect((ward.getByRole('button', { name: /^Дневники/ }) as HTMLButtonElement).disabled).toBe(
     true,
   );
-  expect(ward.getByRole('button', { name: 'Назначения Сохранено: 2' })).toBeTruthy();
+  expect(ward.getByRole('button', { name: /^Назначения/ }).textContent).toContain('Сохранено: 2');
   fireEvent.click(transfusion.getByRole('button', { name: 'Трансфузия' }));
   expect(ward.queryByRole('button', { name: /^Назначения/ })).toBeNull();
   expect(transfusion.getAllByRole('button')).toHaveLength(5);

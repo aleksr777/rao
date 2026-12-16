@@ -75,7 +75,7 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
         <FormInput
           name="fullName"
           value={values.fullName}
-          onChange={(event) => onChange('fullName', event.target.value)}
+          readOnly
         />
       </label>
       <div className={`${styles.birthDateRow} ${styles.fullWidth}`}>
@@ -84,9 +84,8 @@ export const PatientDetailsForm = ({ values, onChange }: Props) => (
           <FormInput
             name="birthDate"
             type="date"
-            showToday={false}
             value={values.birthDate}
-            onValueChange={(value) => onChange('birthDate', value)}
+            readOnly
           />
         </label>
         <AgeResult age={values.age} />

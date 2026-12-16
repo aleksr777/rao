@@ -7,6 +7,7 @@ import {
   updateOrder,
   type OrderWorkspace,
 } from './order-workspace-model';
+import { matchesOrderPatient } from './order-patient-identity';
 import { orderPatientProfile } from './order-patient-profile';
 
 export const switchOrderRecipient = (
@@ -14,7 +15,7 @@ export const switchOrderRecipient = (
   recipient: CurrentRecipient | null,
 ) => {
   if (current.recipient?.id === recipient?.id) {
-    if (!recipient) return current;
+    if (!recipient) return current.date ? selectOrderRecipient(current, null) : current;
     const previous = orderPatientProfile(current.recipient);
     const next = orderPatientProfile(recipient);
     const changes = Object.fromEntries(
@@ -23,10 +24,12 @@ export const switchOrderRecipient = (
       ),
     );
     const state = { ...current, recipient };
+    if (!matchesOrderPatient(activeOrder(current), current.recipient)) return state;
     if (Object.keys(changes).length === 0) return state;
     const form = activeOrder(state);
     return updateOrder(state, { ...form, patient: { ...form.patient, ...changes } });
   }
+  if (!recipient) return selectOrderRecipient(current, null);
   const key = patientKey(recipient);
   if (Object.prototype.hasOwnProperty.call(current.dates, key))
     return selectOrderRecipient(current, recipient);

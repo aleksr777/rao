@@ -6,11 +6,13 @@ export const PrintActions = ({
   onPrint,
   onSave,
   canSave = false,
+  canPrint = true,
 }: {
   pageCount: number;
   onPrint: (pageNumber: number) => void;
   onSave?: () => void;
   canSave?: boolean;
+  canPrint?: boolean;
 }) => (
   <div className="print-actions" aria-label="Панель действий">
     <button
@@ -27,6 +29,7 @@ export const PrintActions = ({
         key={index}
         type="button"
         className={`${ui.primaryButton} ${ui.toolbarButton} print-button`}
+        disabled={!canPrint}
         onClick={() => onPrint(index + 1)}
       >
         {printPageLabel(index + 1, pageCount)}

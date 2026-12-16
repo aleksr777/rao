@@ -11,7 +11,8 @@ import {
 } from '../../storage/order-workspace-session';
 import { readLegacyOrderWorkspace } from './legacy-order-workspace';
 import { isOrderWorkspace } from './order-workspace-validation';
-import { activeOrder, canSaveOrder, type OrderWorkspace } from './order-workspace-model';
+import { activeOrder, type OrderWorkspace } from './order-workspace-model';
+import { canSaveOrder, matchesOrderPatient } from './order-patient-identity';
 import { orderWorkspaceEditors } from './order-workspace-editors';
 import { forgetOrderRecipient, switchOrderRecipient } from './order-workspace-recipient';
 
@@ -87,6 +88,7 @@ export const useOrderWorkspace = (enabled: boolean) => {
     setSaveStatus('');
     setState(transform);
   };
+  const canEdit = ready && matchesOrderPatient(form, state.recipient);
   const save = async () => {
     if (saving || !canSaveOrder(form, state.recipient)) return;
     setSaving(true);
@@ -94,8 +96,8 @@ export const useOrderWorkspace = (enabled: boolean) => {
     try {
       await database.saveOrderRecord(state.recipient, form);
       setSaveStatus('Бланк сохранён');
-    } catch {
-      setSaveStatus('Не удалось сохранить бланк');
+    } catch (error) {
+      setSaveStatus(error instanceof Error ? error.message : 'Не удалось сохранить бланк');
     } finally {
       setSaving(false);
     }
@@ -103,12 +105,18 @@ export const useOrderWorkspace = (enabled: boolean) => {
 
   return {
     ready,
+    canEdit,
+    identityConflict: Boolean(state.recipient) && !canEdit && ready,
     error,
     saving,
     saveStatus,
     canSave: ready && canSaveOrder(form, state.recipient),
     save,
-    ...orderWorkspaceEditors(state, edit),
+    ...orderWorkspaceEditors(state, (transform) =>
+      edit((current) =>
+        matchesOrderPatient(activeOrder(current), current.recipient) ? transform(current) : current,
+      ),
+    ),
     recipient: state.recipient,
     selectRecipient: (recipient: CurrentRecipient | null) =>
       edit((current) => switchOrderRecipient(current, recipient)),

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
+import { selectTestOrderPatient } from './order-test-patient';
 
 vi.mock('../modal/modal', () => ({
   default: ({
@@ -17,12 +18,15 @@ vi.mock('../modal/modal', () => ({
   ),
 }));
 
+beforeEach(selectTestOrderPatient);
+
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
+  window.localStorage.clear();
 });
 
-it('edits the name and calculates age from the birth date and chart date', () => {
+it('uses the selected patient and calculates age from the birth date and chart date', () => {
   const view = render(<BlankForm page="orders" />);
   fireEvent.click(document.querySelector<HTMLElement>('[data-cell-group="patientDetails"]')!);
   const dialog = screen.getByRole('dialog', { name: 'Основные данные' });
@@ -47,16 +51,12 @@ it('edits the name and calculates age from the birth date and chart date', () =>
   expect(dialog.querySelector('[name="stayDay"]')).toBeNull();
 
   expect(screen.queryByRole('button', { name: 'Показать сохранённые имена пациентов' })).toBeNull();
-  fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="fullName"]')!, {
-    target: { value: 'Иванов Иван Иванович' },
-  });
+  expect((dialog.querySelector('[name="fullName"]') as HTMLInputElement).readOnly).toBe(true);
   expect((dialog.querySelector('[name="fullName"]') as HTMLInputElement).value).toBe(
     'Иванов Иван Иванович',
   );
 
-  fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="birthDate"]')!, {
-    target: { value: '01.12.1990' },
-  });
+  expect((dialog.querySelector('[name="birthDate"]') as HTMLInputElement).readOnly).toBe(true);
   fireEvent.change(dialog.querySelector<HTMLInputElement>('[name="admissionDate"]')!, {
     target: { value: '28.11.2026' },
   });

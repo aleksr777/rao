@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
+import { selectTestOrderPatient } from './order-test-patient';
 import { orderGroupTitles } from './order-group-titles';
 import { getPrescriptionRow, prescriptionGroupId } from './prescription-model';
 import { controlledMedicationGroupId } from './controlled-medication-model';
@@ -25,9 +26,12 @@ vi.mock('../../storage/repositories/saved-options', () => ({
   subscribeSavedOptions: () => () => undefined,
 }));
 
+beforeEach(selectTestOrderPatient);
+
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
+  window.localStorage.clear();
 });
 
 it('opens a modal with the screenshot title for each of the nine groups', () => {

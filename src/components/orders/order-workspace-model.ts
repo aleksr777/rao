@@ -7,7 +7,6 @@ import {
   type ControlledMedication,
 } from './controlled-medication-model';
 import type { InvestigationValues } from './investigation-model';
-import { dateParts } from '../form-input/temporal-value';
 import { calculateStayDay } from './stay-day';
 import { orderPatientProfile } from './order-patient-profile';
 import { formatRecipientAge } from '../transfusion-protocol/recipient-demographics';
@@ -57,7 +56,8 @@ export const emptyOrderWorkspace = (recipient: CurrentRecipient | null): OrderWo
 });
 
 export const activeOrder = (state: OrderWorkspace) =>
-  state.forms[formKey(state.recipient, state.date)] ?? emptyOrderForm(state.recipient, state.date);
+  (state.recipient ? state.forms[formKey(state.recipient, state.date)] : undefined) ??
+  emptyOrderForm(state.recipient, state.recipient ? state.date : '');
 
 export const calculatedPatient = (patient: PatientDetailsValues): PatientDetailsValues => ({
   ...patient,
@@ -65,13 +65,13 @@ export const calculatedPatient = (patient: PatientDetailsValues): PatientDetails
   stayDay: calculateStayDay(patient.admissionDate, patient.date),
 });
 
-export const updateOrder = (state: OrderWorkspace, form: OrderForm): OrderWorkspace => ({
-  ...state,
-  forms: { ...state.forms, [formKey(state.recipient, state.date)]: form },
-});
+export const updateOrder = (state: OrderWorkspace, form: OrderForm): OrderWorkspace =>
+  state.recipient
+    ? { ...state, forms: { ...state.forms, [formKey(state.recipient, state.date)]: form } }
+    : state;
 
 export const changeOrderDate = (state: OrderWorkspace, date: string): OrderWorkspace => {
-  if (date === state.date) return state;
+  if (!state.recipient || date === state.date) return state;
   const previous = activeOrder(state);
   const next = {
     ...state,
@@ -90,6 +90,7 @@ export const changeOrderPatient = (
   field: PatientDetailsField,
   value: string,
 ) => {
+  if (!state.recipient || field === 'fullName' || field === 'birthDate') return state;
   if (field === 'date') return changeOrderDate(state, value);
   const form = activeOrder(state);
   return updateOrder(state, { ...form, patient: { ...form.patient, [field]: value } });
@@ -101,21 +102,5 @@ export const selectOrderRecipient = (
 ): OrderWorkspace => ({
   ...state,
   recipient,
-  date: state.dates[patientKey(recipient)] ?? '',
+  date: recipient ? (state.dates[patientKey(recipient)] ?? '') : '',
 });
-
-export const canSaveOrder = (form: OrderForm, recipient: CurrentRecipient | null) =>
-  Boolean(
-    dateParts(form.patient.date) &&
-    form.patient.fullName.trim() &&
-    (recipient || form.patient.medicalRecordNumber.trim() || dateParts(form.patient.birthDate)),
-  );
-
-export const archivePatientKey = (form: OrderForm, recipient: CurrentRecipient | null) =>
-  recipient
-    ? `recipient:${recipient.id}`
-    : JSON.stringify([
-        form.patient.fullName.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU'),
-        form.patient.birthDate,
-        form.patient.medicalRecordNumber.trim(),
-      ]);

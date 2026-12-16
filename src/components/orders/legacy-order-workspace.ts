@@ -15,6 +15,7 @@ import {
 
 export const readLegacyOrderWorkspace = (recipient: CurrentRecipient | null): OrderWorkspace => {
   const state = emptyOrderWorkspace(recipient);
+  if (!recipient) return state;
   const patient = emptyOrderForm(recipient).patient;
   const prefix = String(recipient?.id ?? 'unselected') + ':';
   const details = readSessionState<Record<string, string>>(

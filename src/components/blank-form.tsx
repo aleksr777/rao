@@ -54,6 +54,7 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
           <PrintActions
             pageCount={pages.length}
             onPrint={printPage}
+            canPrint={!workspace.identityConflict || page !== 'orders'}
             onSave={page === 'orders' ? workspace.save : undefined}
             canSave={workspace.canSave && !workspace.saving}
           />
@@ -62,29 +63,39 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
       {(workspace.error || workspace.saveStatus) && (
         <p role="status">{workspace.error || workspace.saveStatus}</p>
       )}
+      {page === 'orders' && !recipient && (
+        <p role="status">Выберите пациента из базы данных для заполнения назначений.</p>
+      )}
+      {page === 'orders' && workspace.identityConflict && (
+        <p role="alert">
+          Данные пациента в черновике не совпадают с карточкой. Просмотр, редактирование,
+          сохранение и печать заблокированы.
+        </p>
+      )}
       <GroupedPaper
         className="blank-sheets"
-        readOnly={page !== 'orders'}
+        readOnly={page !== 'orders' || !workspace.canEdit}
         printPageNumber={printPageNumber}
         orientation={orientation}
         onOpenGroup={(group) => {
           if (page === 'orders' && isOrderEditorGroup(group)) setActiveGroup(group);
         }}
       >
-        {pages.map((content, index) => (
-          <section
-            key={index}
-            aria-label={`${title}, страница ${index + 1}`}
-            data-print-hidden={
-              printPageNumber !== null && printPageNumber !== index + 1 ? true : undefined
-            }
-            className={page === 'orders' ? 'orders-paper' : undefined}
-          >
-            {content}
-          </section>
-        ))}
+        {(!workspace.identityConflict || page !== 'orders') &&
+          pages.map((content, index) => (
+            <section
+              key={index}
+              aria-label={`${title}, страница ${index + 1}`}
+              data-print-hidden={
+                printPageNumber !== null && printPageNumber !== index + 1 ? true : undefined
+              }
+              className={page === 'orders' ? 'orders-paper' : undefined}
+            >
+              {content}
+            </section>
+          ))}
       </GroupedPaper>
-      {page === 'orders' && (
+      {page === 'orders' && workspace.canEdit && (
         <OrderEditor
           group={activeGroup}
           patient={patient}
@@ -99,13 +110,25 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
           initialRecipientId={recipient?.id}
           onClose={() => setRegistryOpen(false)}
           onUseRecipient={async (record) => {
-            await switchCurrentRecipient(record);
-            const { id, fullName, profile } = record;
-            workspace.selectRecipient({ id, fullName, profile });
-            return true;
+            try {
+              await switchCurrentRecipient(record);
+              const { id, fullName, profile } = record;
+              setActiveGroup(null);
+              workspace.selectRecipient({ id, fullName, profile });
+              return true;
+            } catch (error) {
+              console.error('Не удалось выбрать пациента:', error);
+              return false;
+            }
           }}
-          onRecipientDeleted={workspace.forgetRecipient}
-          onRecipientDisconnected={() => workspace.selectRecipient(null)}
+          onRecipientDeleted={(id) => {
+            setActiveGroup(null);
+            workspace.forgetRecipient(id);
+          }}
+          onRecipientDisconnected={() => {
+            setActiveGroup(null);
+            workspace.selectRecipient(null);
+          }}
         />
       )}
     </main>

@@ -2,14 +2,13 @@ import { getDatabase, type SqliteDatabase } from './database';
 import { isOrderWorkspace } from '../../components/orders/order-workspace-validation';
 import { forgetOrderRecipient } from '../../components/orders/order-workspace-recipient';
 import {
-  archivePatientKey,
-  canSaveOrder,
   emptyOrderWorkspace,
   formKey,
   patientKey,
   type OrderForm,
   type OrderWorkspace,
 } from '../../components/orders/order-workspace-model';
+import { canSaveOrder, matchesOrderPatient } from '../../components/orders/order-patient-identity';
 import type { CurrentRecipient } from '../repositories/current-recipient';
 
 type SavedOrder = { recipient: CurrentRecipient | null; form: OrderForm };
@@ -27,17 +26,17 @@ export const loadOrderWorkspace = async (): Promise<OrderWorkspace | null> => {
     if (isOrderWorkspace(parsed)) return parsed;
   }
   const rows = db.exec({
-    sql: 'SELECT values_json AS valuesJson FROM order_records ORDER BY updated_at DESC, id DESC',
+    sql: `SELECT values_json AS valuesJson FROM order_records
+      WHERE recipient_id IS NOT NULL ORDER BY updated_at DESC, id DESC`,
     rowMode: 'object',
     returnValue: 'resultRows',
   }) as StoredRow[];
   if (!rows.length) return null;
   const latest = JSON.parse(rows[0].valuesJson) as SavedOrder;
   const state = emptyOrderWorkspace(latest.recipient);
-  const latestKey = archivePatientKey(latest.form, latest.recipient);
   for (const row of rows) {
     const { recipient, form } = JSON.parse(row.valuesJson) as SavedOrder;
-    if (!recipient && archivePatientKey(form, recipient) !== latestKey) continue;
+    if (!recipient) continue;
     const key = formKey(recipient, form.patient.date);
     state.forms[key] ??= form;
     state.dates[patientKey(recipient)] ??= form.patient.date;
@@ -56,27 +55,33 @@ export const saveOrderWorkspace = async (state: OrderWorkspace) => {
 };
 
 export const saveOrderRecord = async ({ recipient, form }: SavedOrder) => {
-  if (!canSaveOrder(form, recipient)) throw new Error('Укажите пациента и дату назначений.');
+  if (!recipient) throw new Error('Выберите пациента из базы данных.');
+  if (!canSaveOrder(form, recipient)) throw new Error('Проверьте пациента и дату назначений.');
   const db = await getDatabase();
-  if (recipient) {
-    const exists = db.exec({
-      sql: 'SELECT id FROM recipients WHERE id = $id',
-      bind: { $id: recipient.id },
-      rowMode: 'array',
-      returnValue: 'resultRows',
-    });
-    if (!exists.length) throw new Error('Карточка пациента удалена.');
-  }
+  const rows = db.exec({
+    sql: 'SELECT full_name AS fullName, profile_json AS profileJson FROM recipients WHERE id = $id',
+    bind: { $id: recipient.id },
+    rowMode: 'object',
+    returnValue: 'resultRows',
+  }) as Array<{ fullName: string; profileJson: string }>;
+  if (!rows.length) throw new Error('Карточка пациента удалена.');
+  const current = {
+    id: recipient.id,
+    fullName: rows[0].fullName,
+    profile: JSON.parse(rows[0].profileJson) as CurrentRecipient['profile'],
+  };
+  if (!matchesOrderPatient(form, current))
+    throw new Error('Данные пациента не совпадают с карточкой в базе.');
   db.exec({
     sql: `INSERT INTO order_records (patient_key, recipient_id, date, values_json, updated_at)
           VALUES ($key, $recipient, $date, $values, $now)
           ON CONFLICT(patient_key, date) DO UPDATE SET
             values_json = excluded.values_json, updated_at = excluded.updated_at`,
     bind: {
-      $key: archivePatientKey(form, recipient),
-      $recipient: recipient?.id ?? null,
+      $key: `recipient:${recipient.id}`,
+      $recipient: recipient.id,
       $date: form.patient.date,
-      $values: JSON.stringify({ recipient, form }),
+      $values: JSON.stringify({ recipient: current, form }),
       $now: Date.now(),
     },
   });

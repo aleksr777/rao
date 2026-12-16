@@ -8,8 +8,7 @@ import {
 } from './order-workspace-model';
 
 it('keeps orders isolated by date and carries undated entries into the first date', () => {
-  let state = emptyOrderWorkspace(null);
-  state = changeOrderPatient(state, 'fullName', 'Тестовый пациент');
+  let state = emptyOrderWorkspace({ id: 2, fullName: 'Тестовый пациент', profile: {} });
   const first = activeOrder(state);
   state = updateOrder(state, {
     ...first,

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
+import { selectTestOrderPatient } from './order-test-patient';
 
 vi.mock('../modal/modal', () => ({
   default: ({
@@ -16,6 +17,8 @@ vi.mock('../modal/modal', () => ({
     </div>
   ),
 }));
+
+beforeEach(selectTestOrderPatient);
 
 afterEach(() => {
   cleanup();
@@ -39,8 +42,8 @@ const mainChart = () => document.querySelector('.patient-chart')!;
 it('synchronizes patient details in both directions and restores them on remount', () => {
   const view = render(<BlankForm page="orders" />);
   const main = open('patientDetails', 'Основные данные');
-  change(main, 'fullName', 'Иванов Иван Иванович');
-  change(main, 'birthDate', '01.12.1990');
+  expect((field(main, 'fullName') as HTMLInputElement).readOnly).toBe(true);
+  expect((field(main, 'birthDate') as HTMLInputElement).readOnly).toBe(true);
   change(main, 'medicalRecordNumber', '4567');
   change(main, 'diagnosis', 'Тестовый диагноз');
   close();
@@ -55,22 +58,20 @@ it('synchronizes patient details in both directions and restores them on remount
   expect(field(medication, 'birthDate').value).toBe('01.12.1990');
   expect(field(medication, 'medicalRecordNumber').value).toBe('4567');
   expect(field(medication, 'diagnosis').value).toBe('Тестовый диагноз');
-  change(medication, 'fullName', 'Петров Пётр Петрович');
-  change(medication, 'birthDate', '02.12.1991');
   change(medication, 'medicalRecordNumber', '7890');
   change(medication, 'diagnosis', 'Уточнённый диагноз');
   close();
 
-  expect(mainChart().textContent).toContain('Петров Пётр Петрович');
+  expect(mainChart().textContent).toContain('Иванов Иван Иванович');
   expect(mainChart().textContent).toContain('7890');
   expect(mainChart().textContent).toContain('Уточнённый диагноз');
-  expect(medicationPatient().textContent).toContain('Дата рождения: 02.12.1991');
+  expect(medicationPatient().textContent).toContain('Дата рождения: 01.12.1990');
 
   view.unmount();
   render(<BlankForm page="orders" />);
   const restored = open('patientDetails', 'Основные данные');
-  expect(field(restored, 'fullName').value).toBe('Петров Пётр Петрович');
-  expect(field(restored, 'birthDate').value).toBe('02.12.1991');
+  expect(field(restored, 'fullName').value).toBe('Иванов Иван Иванович');
+  expect(field(restored, 'birthDate').value).toBe('01.12.1990');
   expect(field(restored, 'medicalRecordNumber').value).toBe('7890');
   expect(field(restored, 'diagnosis').value).toBe('Уточнённый диагноз');
   close();

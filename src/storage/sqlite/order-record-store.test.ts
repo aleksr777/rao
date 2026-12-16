@@ -29,16 +29,15 @@ afterEach(() => {
 
 it('upserts by patient and date and restores the most recently saved form', async () => {
   vi.spyOn(Date, 'now').mockReturnValue(1000);
-  const first = emptyOrderForm(null, '2026-12-11');
-  first.patient.fullName = 'Тестовый пациент';
-  first.patient.medicalRecordNumber = '123';
-  await saveOrderRecord({ recipient: null, form: first });
+  const recipient = await createRecipient('Тестовый пациент', { medicalRecordNumber: '123' });
+  const first = emptyOrderForm(recipient, '2026-12-11');
+  await saveOrderRecord({ recipient, form: first });
   const second = { ...first, patient: { ...first.patient, date: '2026-12-12' } };
   vi.mocked(Date.now).mockReturnValue(2000);
-  await saveOrderRecord({ recipient: null, form: second });
+  await saveOrderRecord({ recipient, form: second });
   vi.mocked(Date.now).mockReturnValue(3000);
   first.patient.diagnosis = 'Уточнённый диагноз';
-  await saveOrderRecord({ recipient: null, form: first });
+  await saveOrderRecord({ recipient, form: first });
   const restored = await loadOrderWorkspace();
   expect(restored).not.toBeNull();
   expect(restored?.date).toBe('2026-12-11');
@@ -51,8 +50,9 @@ it('upserts by patient and date and restores the most recently saved form', asyn
 it('prioritizes the unsaved working form and rejects anonymous or undated archives', async () => {
   const empty = emptyOrderForm(null);
   await expect(saveOrderRecord({ recipient: null, form: empty })).rejects.toThrow();
-  let workspace = emptyOrderWorkspace(null);
-  workspace = changeOrderPatient(workspace, 'fullName', 'Черновик');
+  const recipient = await createRecipient('Тестовый пациент');
+  let workspace = emptyOrderWorkspace(recipient);
+  workspace = changeOrderPatient(workspace, 'diagnosis', 'Черновик');
   await saveOrderWorkspace(workspace);
   expect(await loadOrderWorkspace()).toEqual(workspace);
 });
@@ -105,4 +105,23 @@ it('round trips the complete three-page order and updates the same dated archive
   expect(records[0].form).toEqual(form);
   const restored = await loadOrderWorkspace();
   expect(activeOrder(restored!)).toEqual(form);
+});
+
+it('rejects anonymous orders and a form with another patient identity', async () => {
+  const patient = await createRecipient('Тестовый пациент', {
+    recipientBirthDate: '1990-12-01',
+  });
+  const form = emptyOrderForm(patient, '2026-12-16');
+  await expect(saveOrderRecord({ recipient: null, form })).rejects.toThrow('Выберите пациента');
+  await expect(
+    saveOrderRecord({
+      recipient: patient,
+      form: { ...form, patient: { ...form.patient, fullName: 'Другой пациент' } },
+    }),
+  ).rejects.toThrow();
+  const forged = { ...patient, fullName: 'Другой пациент' };
+  await expect(
+    saveOrderRecord({ recipient: forged, form: emptyOrderForm(forged, form.patient.date) }),
+  ).rejects.toThrow('Данные пациента не совпадают');
+  expect(await listOrderRecords(patient.id)).toEqual([]);
 });
