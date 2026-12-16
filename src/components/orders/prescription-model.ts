@@ -13,6 +13,11 @@ export const PRESCRIPTION_ROW_COUNT = prescriptionSections.reduce(
 
 export const hours = Array.from({ length: 24 }, (_, i) => String((i + 8) % 24).padStart(2, '0'));
 
+export const togglePrescriptionHour = (selected: string[], hour: string) =>
+  hours.includes(hour)
+    ? hours.filter((item) => (item === hour ? !selected.includes(item) : selected.includes(item)))
+    : selected;
+
 const getSection = (row: number) => {
   const section = prescriptionSections.find(
     ({ start, count }) => row >= start && row < start + count,
@@ -21,7 +26,11 @@ const getSection = (row: number) => {
   return section;
 };
 
-export const hasAdministrationRoute = (row: number) => getSection(row).group === 'prescriptions';
+// Preserve legacy administration routes in the free-text main prescription.
+export const prescriptionText = (row: number, value: Prescription) =>
+  [value.medication, getSection(row).group === 'prescriptions' ? value.route : '']
+    .filter(Boolean)
+    .join(' ');
 
 export const prescriptionGroupId = (row: number) => {
   const { group, start } = getSection(row);

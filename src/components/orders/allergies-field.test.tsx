@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
+import { selectTestOrderPatient } from './order-test-patient';
 
 vi.mock('../modal/modal', () => ({
   default: ({
@@ -17,9 +18,12 @@ vi.mock('../modal/modal', () => ({
   ),
 }));
 
+beforeEach(selectTestOrderPatient);
+
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
+  window.localStorage.clear();
 });
 
 it('prints the selected allergy status and preserves the description across switches and reloads', () => {
@@ -71,7 +75,7 @@ it('prints the selected allergy status and preserves the description across swit
 it('keeps allergy text saved before the radio options were introduced', () => {
   window.sessionStorage.setItem(
     'rao:ui:orders:patient-details',
-    JSON.stringify({ 'unselected:allergies': 'Латекс: сыпь' }),
+    JSON.stringify({ '1:allergies': 'Латекс: сыпь' }),
   );
   render(<BlankForm page="orders" />);
   expect(screen.getByRole('table', { name: 'Данные пациента и подписи' }).textContent).toContain(

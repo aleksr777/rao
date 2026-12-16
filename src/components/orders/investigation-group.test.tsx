@@ -1,13 +1,20 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { BlankForm } from '../blank-form';
+import { selectTestOrderPatient } from './order-test-patient';
 
 vi.mock('../modal/modal', () => ({
   default: ({ title }: { title: string }) => <div role="dialog" aria-label={title} />,
 }));
 
-afterEach(cleanup);
+beforeEach(selectTestOrderPatient);
+
+afterEach(() => {
+  cleanup();
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+});
 
 it('keeps the fluid-balance table outside the investigations group', () => {
   render(<BlankForm page="orders" />);

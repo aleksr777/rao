@@ -8,6 +8,7 @@ type Props = PropsWithChildren<{
   printPageNumber?: number | null;
   orientation?: string;
   onOpenGroup?: (group: string) => void;
+  canOpenGroup?: (group: string) => boolean;
 }>;
 
 export const GroupedPaper = ({
@@ -18,6 +19,7 @@ export const GroupedPaper = ({
   printPageNumber,
   orientation,
   onOpenGroup,
+  canOpenGroup,
 }: Props) => {
   const localRef = useRef<HTMLDivElement>(null);
   const ref = paperRef ?? localRef;
@@ -29,7 +31,7 @@ export const GroupedPaper = ({
     if (!readOnly && paper && paper.contains(node)) {
       while (node && node !== paper) {
         const name = node.getAttribute('data-cell-group');
-        if (name) {
+        if (name && (!canOpenGroup || canOpenGroup(name))) {
           setGroup(name);
           return;
         }
@@ -58,20 +60,23 @@ export const GroupedPaper = ({
       data-print-page={printPageNumber ?? undefined}
       data-orientation={orientation}
       data-document-paper
+      data-read-only={readOnly || undefined}
       onClick={(event) => {
+        if (readOnly || !onOpenGroup) return;
         const node =
           event.target instanceof Element ? event.target.closest('[data-cell-group]') : null;
         const name = node?.getAttribute('data-cell-group');
-        if (name && ref.current?.contains(node)) onOpenGroup?.(name);
+        if (name && ref.current?.contains(node) && (!canOpenGroup || canOpenGroup(name)))
+          onOpenGroup(name);
       }}
       onKeyDown={(event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
+        if (readOnly || !onOpenGroup || (event.key !== 'Enter' && event.key !== ' ')) return;
         const node =
           event.target instanceof Element ? event.target.closest('[data-cell-group]') : null;
         const name = node?.getAttribute('data-cell-group');
-        if (name && ref.current?.contains(node)) {
+        if (name && ref.current?.contains(node) && (!canOpenGroup || canOpenGroup(name))) {
           event.preventDefault();
-          onOpenGroup?.(name);
+          onOpenGroup(name);
         }
       }}
       onMouseOver={(event) => highlight(event.target)}

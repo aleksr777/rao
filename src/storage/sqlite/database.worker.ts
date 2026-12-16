@@ -18,6 +18,7 @@ import {
   renameSavedOption,
 } from './saved-option-store';
 import { clearProtocolDraft, loadProtocolDraft, saveProtocolDraft } from './protocol-draft-store';
+import { dispatchOrderRequest } from './order-request-dispatch';
 import { resetWorkingDrafts } from './working-draft-store';
 import {
   listProtocolRecords,
@@ -47,7 +48,6 @@ import {
   searchRecipients,
   updateRecipient,
 } from './recipient-store';
-
 const dispatchRequest = async (request: DatabaseRequest) => {
   switch (request.action) {
     case 'init':
@@ -79,6 +79,11 @@ const dispatchRequest = async (request: DatabaseRequest) => {
       const payload = request.payload as { category: string; id: number };
       return removeSavedOption(payload.category, payload.id);
     }
+    case 'orders:list-records':
+    case 'orders:load':
+    case 'orders:save-workspace':
+    case 'orders:save-record':
+      return dispatchOrderRequest(request);
     case 'working-drafts:reset':
       return resetWorkingDrafts();
     case 'protocol-draft:load':
@@ -158,12 +163,10 @@ const dispatchRequest = async (request: DatabaseRequest) => {
       return removeBloodRequestRecord((request.payload as { id: number }).id);
   }
 };
-
 const send = (response: DatabaseResponse) => {
   const scope = globalThis as unknown as { postMessage: (message: DatabaseResponse) => void };
   scope.postMessage(response);
 };
-
 globalThis.addEventListener('message', (event: MessageEvent<DatabaseRequest>) => {
   void queueDatabaseRequest(async () => {
     assertBrowserDatabaseHealthy();

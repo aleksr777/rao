@@ -76,13 +76,16 @@ export type RecipientProfileSyncResult = {
   registrationValues: ProtocolValuesRecord;
 };
 
-export const readCurrentRecipient = (): CurrentRecipient | null => {
+export const readCurrentRecipient = (
+  fallback: CurrentRecipient | null = null,
+): CurrentRecipient | null => {
   try {
     const raw = window.localStorage.getItem(CURRENT_RECIPIENT_STORAGE_KEY);
-    if (!raw) return null;
+    if (raw === null) return fallback;
 
-    const parsed = JSON.parse(raw) as Partial<CurrentRecipient>;
+    const parsed = JSON.parse(raw) as Partial<CurrentRecipient> | null;
     if (
+      !parsed ||
       typeof parsed.id !== 'number' ||
       parsed.id <= 0 ||
       typeof parsed.fullName !== 'string' ||
@@ -117,7 +120,8 @@ export const clearCurrentRecipientIfMatches = (recipientId: number) => {
   if (!current || current.id !== recipientId) return false;
 
   try {
-    window.localStorage.removeItem(CURRENT_RECIPIENT_STORAGE_KEY);
+    // An explicit deselection takes precedence over the patient in an older order draft.
+    window.localStorage.setItem(CURRENT_RECIPIENT_STORAGE_KEY, 'null');
   } catch (error) {
     console.error('Не удалось очистить текущего пациента:', error);
   }

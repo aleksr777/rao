@@ -12,3 +12,6 @@ export const orderGroupTitles = {
 
 export const isOrderGroup = (value: unknown): value is keyof typeof orderGroupTitles =>
   typeof value === 'string' && Object.prototype.hasOwnProperty.call(orderGroupTitles, value);
+
+export const isOrderPatientGroup = (group: unknown) =>
+  group === 'patientDetails' || group === 'medicationPatient';

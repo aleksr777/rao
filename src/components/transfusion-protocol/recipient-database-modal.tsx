@@ -10,12 +10,26 @@ import {
   createRecipient,
   findRecipientsByName,
   getRecipientById,
+  listBloodRequestRecords,
+  listProtocolRecords,
+  listRegistrationRecords,
+  removeBloodRequestRecord,
+  removeProtocolRecord,
   removeRecipient,
+  removeRegistrationRecord,
   searchRecipients,
   updateRecipient,
+  type BloodRequestRecord,
+  type ProtocolRecord,
   type RecipientRecord,
+  type RegistrationRecord,
 } from '../../storage/repositories/recipients';
 import Modal from '../modal/modal';
+import {
+  navigateToSavedDocument,
+  type SavedRecordOpener,
+} from '../saved-document/saved-document-navigation';
+import type { SavedDocumentListLocation } from '../saved-document/saved-document-list';
 import { RecipientDatabaseDialogs } from './recipient-database-dialogs';
 import { RecipientHistoryPanel } from './recipient-history-panel';
 import { RecipientListPanel } from './recipient-list-panel';
@@ -26,20 +40,30 @@ import { useRecipientDatabaseSession } from './use-recipient-database-session';
 
 type Props = {
   onClose: () => void;
+  onOpenRecord?: SavedRecordOpener<ProtocolRecord>;
+  onOpenRegistrationRecord?: SavedRecordOpener<RegistrationRecord>;
+  onOpenIndividualSelectionDirectionRecord?: SavedRecordOpener<BloodRequestRecord>;
+  onOpenComponentRequestRecord?: SavedRecordOpener<BloodRequestRecord>;
   onUseRecipient?: (recipient: RecipientRecord) => boolean | Promise<boolean>;
   onRecipientDeleted?: (recipientId: number) => void | Promise<void>;
   onRecipientDisconnected?: (recipientId: number) => void | Promise<void>;
   initialRecipientId?: number | null;
   initialRecipientName?: string;
+  initialList?: SavedDocumentListLocation | null;
 };
 
 const RecipientDatabaseContent = ({
   onClose,
+  onOpenRecord,
+  onOpenRegistrationRecord,
+  onOpenIndividualSelectionDirectionRecord,
+  onOpenComponentRequestRecord,
   onUseRecipient,
   onRecipientDeleted,
   onRecipientDisconnected,
   initialRecipientId = null,
   initialRecipientName = '',
+  initialList = null,
 }: Props) => {
   const {
     initialRecipient,
@@ -54,9 +78,17 @@ const RecipientDatabaseContent = ({
     setEditing,
     deleting,
     setDeleting,
+    deletingRecord,
+    setDeletingRecord,
+    deletingRegistrationRecord,
+    setDeletingRegistrationRecord,
+    deletingBloodRequestRecord,
+    setDeletingBloodRequestRecord,
     close,
+    rememberList,
     openExistingRecipient,
   } = useRecipientDatabaseSession({
+    initialList,
     initialRecipientId,
     initialRecipientName,
     onClose,
@@ -65,6 +97,12 @@ const RecipientDatabaseContent = ({
     Boolean(initialRecipient.id || initialRecipient.name),
   );
   const [recipients, setRecipients] = useState<RecipientRecord[]>([]);
+  const [records, setRecords] = useState<ProtocolRecord[]>([]);
+  const [registrationRecords, setRegistrationRecords] = useState<RegistrationRecord[]>([]);
+  const [individualSelectionDirectionRecords, setIndividualSelectionDirectionRecords] = useState<
+    BloodRequestRecord[]
+  >([]);
+  const [componentRequestRecords, setComponentRequestRecords] = useState<BloodRequestRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentRecipientId, setCurrentRecipientId] = useState<number | null>(
     () => readCurrentRecipient()?.id ?? null,
@@ -98,7 +136,8 @@ const RecipientDatabaseContent = ({
         setRecipients(items);
         setSelected(recipient);
         setQuery(
-          readSessionState(queryKey, '', (value): value is string => typeof value === 'string'),
+          initialList?.query ??
+            readSessionState(queryKey, '', (value): value is string => typeof value === 'string'),
         );
       })
       .catch((error: unknown) => console.error('Не удалось открыть текущего пациента:', error))
@@ -111,7 +150,14 @@ const RecipientDatabaseContent = ({
     return () => {
       active = false;
     };
-  }, [initialRecipient.id, initialRecipient.name, queryKey, setQuery, setSelected]);
+  }, [
+    initialList?.query,
+    initialRecipient.id,
+    initialRecipient.name,
+    queryKey,
+    setQuery,
+    setSelected,
+  ]);
 
   useEffect(() => {
     if (initializingRecipient) return undefined;
@@ -156,6 +202,34 @@ const RecipientDatabaseContent = ({
       window.clearTimeout(timer);
     };
   }, [initialRecipient.id, initialRecipient.name, initializingRecipient, query, setSelected]);
+  useEffect(() => {
+    let active = true;
+    setRecords([]);
+    setRegistrationRecords([]);
+    setIndividualSelectionDirectionRecords([]);
+    setComponentRequestRecords([]);
+    if (!selected) {
+      return;
+    }
+
+    void Promise.all([
+      listProtocolRecords(selected.id),
+      listRegistrationRecords(selected.id),
+      listBloodRequestRecords(selected.id, 'individual-selection-direction'),
+      listBloodRequestRecords(selected.id, 'component-request'),
+    ])
+      .then(([protocolItems, registrationItems, directionItems, componentRequestItems]) => {
+        if (!active) return;
+        setRecords(protocolItems);
+        setRegistrationRecords(registrationItems);
+        setIndividualSelectionDirectionRecords(directionItems);
+        setComponentRequestRecords(componentRequestItems);
+      })
+      .catch((error: unknown) => console.error('Не удалось загрузить бланки:', error));
+    return () => {
+      active = false;
+    };
+  }, [selected]);
   const addRecipient = async (fullName: string, values: ProtocolValues) => {
     const created = await createRecipient(fullName, values);
     setRecipients((current) =>
@@ -190,6 +264,10 @@ const RecipientDatabaseContent = ({
 
     setRecipients((current) => current.filter(({ id }) => id !== recipient.id));
     setSelected(null);
+    setRecords([]);
+    setRegistrationRecords([]);
+    setIndividualSelectionDirectionRecords([]);
+    setComponentRequestRecords([]);
   };
 
   const disconnectRecipient = async (recipient: RecipientRecord) => {
@@ -198,6 +276,76 @@ const RecipientDatabaseContent = ({
 
     setCurrentRecipientId(null);
     await onRecipientDisconnected?.(recipient.id);
+  };
+
+  const deleteRecord = async (record: ProtocolRecord) => {
+    await removeProtocolRecord(record.id);
+    setRecords((current) => current.filter(({ id }) => id !== record.id));
+    setRecipients((current) =>
+      current.map((recipient) =>
+        recipient.id === record.recipientId
+          ? { ...recipient, protocolCount: Math.max(0, recipient.protocolCount - 1) }
+          : recipient,
+      ),
+    );
+    setSelected((current) =>
+      current?.id === record.recipientId
+        ? { ...current, protocolCount: Math.max(0, current.protocolCount - 1) }
+        : current,
+    );
+  };
+
+  const deleteRegistrationRecord = async (record: RegistrationRecord) => {
+    await removeRegistrationRecord(record.id);
+    setRegistrationRecords((current) => current.filter(({ id }) => id !== record.id));
+    setRecipients((current) =>
+      current.map((recipient) =>
+        recipient.id === record.recipientId
+          ? { ...recipient, registrationCount: Math.max(0, recipient.registrationCount - 1) }
+          : recipient,
+      ),
+    );
+    setSelected((current) =>
+      current?.id === record.recipientId
+        ? { ...current, registrationCount: Math.max(0, current.registrationCount - 1) }
+        : current,
+    );
+  };
+
+  const deleteBloodRequestRecord = async (record: BloodRequestRecord) => {
+    await removeBloodRequestRecord(record.id);
+
+    if (record.kind === 'individual-selection-direction') {
+      setIndividualSelectionDirectionRecords((current) =>
+        current.filter(({ id }) => id !== record.id),
+      );
+    } else {
+      setComponentRequestRecords((current) => current.filter(({ id }) => id !== record.id));
+    }
+
+    const countField =
+      record.kind === 'individual-selection-direction'
+        ? 'individualSelectionDirectionCount'
+        : 'componentRequestCount';
+
+    setRecipients((current) =>
+      current.map((recipient) =>
+        recipient.id === record.recipientId
+          ? {
+              ...recipient,
+              [countField]: Math.max(0, recipient[countField] - 1),
+            }
+          : recipient,
+      ),
+    );
+    setSelected((current) =>
+      current?.id === record.recipientId
+        ? {
+            ...current,
+            [countField]: Math.max(0, current[countField] - 1),
+          }
+        : current,
+    );
   };
 
   return (
@@ -223,19 +371,74 @@ const RecipientDatabaseContent = ({
           onSelect={setSelected}
           onCreate={() => setCreating(true)}
         />
-        <RecipientHistoryPanel recipient={selected} onEdit={setEditing} onDelete={setDeleting} />
+        <RecipientHistoryPanel
+          initialList={initialList}
+          recipient={selected}
+          records={records}
+          registrationRecords={registrationRecords}
+          individualSelectionDirectionRecords={individualSelectionDirectionRecords}
+          componentRequestRecords={componentRequestRecords}
+          onOpenRecord={(record, recipient, mode) => {
+            rememberList('protocol', record);
+            if (onOpenRecord) onOpenRecord(record, recipient, mode);
+            else {
+              navigateToSavedDocument('protocol', record, mode);
+              close();
+            }
+          }}
+          onOpenRegistrationRecord={(record, recipient, mode) => {
+            rememberList('registration', record);
+            if (onOpenRegistrationRecord) onOpenRegistrationRecord(record, recipient, mode);
+            else {
+              navigateToSavedDocument('registration', record, mode);
+              close();
+            }
+          }}
+          onOpenIndividualSelectionDirectionRecord={(record, recipient, mode) => {
+            rememberList('individual-selection-direction', record);
+            if (onOpenIndividualSelectionDirectionRecord)
+              onOpenIndividualSelectionDirectionRecord(record, recipient, mode);
+            else {
+              navigateToSavedDocument('individual-selection-direction', record, mode);
+              close();
+            }
+          }}
+          onOpenComponentRequestRecord={(record, recipient, mode) => {
+            rememberList('component-request', record);
+            if (onOpenComponentRequestRecord) onOpenComponentRequestRecord(record, recipient, mode);
+            else {
+              navigateToSavedDocument('component-request', record, mode);
+              close();
+            }
+          }}
+          onEdit={setEditing}
+          onDelete={setDeleting}
+          onDeleteRecord={setDeletingRecord}
+          onDeleteRegistrationRecord={setDeletingRegistrationRecord}
+          onDeleteBloodRequestRecord={setDeletingBloodRequestRecord}
+        />
       </div>
       <RecipientDatabaseDialogs
         creating={creating}
         editing={editing}
         deleting={deleting}
+        deletingRecord={deletingRecord}
+        deletingRegistrationRecord={deletingRegistrationRecord}
+        deletingBloodRequestRecord={deletingBloodRequestRecord}
+        selectedRecipient={selected}
         onCloseCreate={() => setCreating(false)}
         onCloseEdit={() => setEditing(null)}
         onCloseDelete={() => setDeleting(null)}
+        onCloseRecordDelete={() => setDeletingRecord(null)}
+        onCloseRegistrationRecordDelete={() => setDeletingRegistrationRecord(null)}
+        onCloseBloodRequestRecordDelete={() => setDeletingBloodRequestRecord(null)}
         onCreate={addRecipient}
         onExisting={openExistingRecipient}
         onSave={saveRecipient}
         onDelete={deleteRecipient}
+        onDeleteRecord={deleteRecord}
+        onDeleteRegistrationRecord={deleteRegistrationRecord}
+        onDeleteBloodRequestRecord={deleteBloodRequestRecord}
       />
     </Modal>
   );

@@ -8,6 +8,8 @@ const mutatingActions = new Set<DatabaseAction>([
   'saved-options:remember',
   'saved-options:rename',
   'saved-options:remove',
+  'orders:save-workspace',
+  'orders:save-record',
   'working-drafts:reset',
   'protocol-draft:save',
   'protocol-draft:clear',

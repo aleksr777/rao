@@ -9,10 +9,10 @@
 }
 
 @media screen {
-  [data-document-paper] [data-cell-group] {
+  [data-document-paper]:not([data-read-only]) [data-cell-group] {
     cursor: pointer;
   }
-  [data-document-paper] [data-cell-group]:focus-visible {
+  [data-document-paper]:not([data-read-only]) [data-cell-group]:focus-visible {
     outline: 2px solid var(--ui-accent);
     outline-offset: -2px;
   }

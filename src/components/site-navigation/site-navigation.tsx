@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
+import { isWardPage, transfusionPages, wardPages, type AppPage } from './form-pages';
+import { NavigationSection } from './navigation-section';
 import styles from './site-navigation.module.css';
 
-export type AppPage = 'diaries' | 'orders';
-
-const items = [
-  { id: 'diaries', href: '#/diaries', label: 'Дневники' },
-  { id: 'orders', href: '#/orders', label: 'Назначения' },
-];
+type Section = 'ward' | 'transfusion';
 
 export const SiteNavigation = ({ current }: { current: AppPage }) => {
   const [open, setOpen] = useState(false);
+  const [expandedSection, setExpandedSection] = useState<Section | null>(() =>
+    isWardPage(current) ? 'ward' : 'transfusion',
+  );
   const panel = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setExpandedSection(isWardPage(current) ? 'ward' : 'transfusion');
+  }, [current]);
+
+  const toggleSection = (section: Section) =>
+    setExpandedSection((expanded) => (expanded === section ? null : section));
 
   useEffect(() => {
     if (!open) return;
@@ -55,22 +62,24 @@ export const SiteNavigation = ({ current }: { current: AppPage }) => {
         Меню бланков
       </button>
       <div id="form-links" className={styles.links} data-open={open}>
-        {items.map((item) =>
-          item.id === current ? (
-            <span key={item.id} className={styles.link} aria-current="page">
-              {item.label}
-            </span>
-          ) : (
-            <a
-              key={item.id}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className={styles.link}
-            >
-              {item.label}
-            </a>
-          ),
-        )}
+        <NavigationSection
+          id="ward"
+          label="Реанимация"
+          current={current}
+          pages={wardPages}
+          expanded={expandedSection === 'ward'}
+          onToggle={() => toggleSection('ward')}
+          onNavigate={() => setOpen(false)}
+        />
+        <NavigationSection
+          id="transfusion"
+          label="Трансфузия"
+          current={current}
+          pages={transfusionPages}
+          expanded={expandedSection === 'transfusion'}
+          onToggle={() => toggleSection('transfusion')}
+          onNavigate={() => setOpen(false)}
+        />
       </div>
     </nav>
   );

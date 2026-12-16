@@ -133,11 +133,62 @@
   composes: ui-button ui-danger-button ui-compact-button from global;
 }
 
+.categorySections {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: start;
+  gap: 1rem;
+  margin-top: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.sectionToggle {
+  composes: ui-selectable-card from global;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--ui-text-strong);
+  font-size: var(--ui-font-section);
+  font-weight: 700;
+}
+
+.sectionToggle[aria-expanded='true'] {
+  background: var(--ui-accent-soft);
+}
+
+.sectionChevron {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: 0 0 auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--ui-motion-normal, 180ms) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sectionToggle[aria-expanded='true'] .sectionChevron {
+  transform: rotate(225deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sectionChevron {
+    transition: none;
+  }
+}
+
+.categorySections .categories {
+  margin-top: 0.65rem;
+}
+
 .categories {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  margin-top: 1rem;
 }
 
 .categoryButton {
@@ -147,6 +198,11 @@
   align-items: flex-start;
   justify-content: center;
   gap: 0.45rem;
+}
+
+.categoryButton:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 
 .categoryTitle {

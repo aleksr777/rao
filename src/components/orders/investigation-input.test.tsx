@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 import { BlankForm } from '../blank-form';
+import { selectTestOrderPatient } from './order-test-patient';
 
 vi.mock('../modal/modal', () => ({
   default: ({
@@ -17,9 +18,12 @@ vi.mock('../modal/modal', () => ({
   ),
 }));
 
+beforeEach(selectTestOrderPatient);
+
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
+  window.localStorage.clear();
 });
 const paper = (index: number) =>
   document.querySelectorAll<HTMLTableElement>('.investigations')[index];

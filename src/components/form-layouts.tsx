@@ -1,3 +1,4 @@
+import type { OrderNotes } from './orders/order-workspace-model';
 import { MonitoringChart } from './orders/monitoring-chart';
 import { InvestigationChart } from './orders/investigation-chart';
 import { ControlledMedicationChart } from './orders/controlled-medication-chart';
@@ -13,13 +14,26 @@ export const layouts = (
   {
     controlled,
     investigations,
-  }: { controlled: ControlledMedication[]; investigations: InvestigationValues },
+    notes,
+    onToggleHour,
+  }: {
+    controlled: ControlledMedication[];
+    investigations: InvestigationValues;
+    notes?: OrderNotes;
+    onToggleHour?: (row: number, hour: string) => void;
+  },
 ) => ({
   diaries: { title: 'Дневники', pages: [null], orientation: 'portrait' },
   orders: {
     title: 'Назначения',
     pages: [
-      <PrescriptionChart key="prescriptions" values={values} prescriptions={prescriptions} />,
+      <PrescriptionChart
+        key="prescriptions"
+        values={values}
+        prescriptions={prescriptions}
+        notes={notes}
+        onToggleHour={onToggleHour}
+      />,
       <div key="monitoring">
         <MonitoringChart />
         <InvestigationChart values={investigations} />

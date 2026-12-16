@@ -2,7 +2,6 @@ import type { DatabaseErrorCode } from './database-errors';
 import type { DatabaseStartupStage } from './database-startup';
 
 export type ProtocolValuesRecord = Record<string, string>;
-
 export type DepartmentRecord = {
   id: number;
   name: string;
@@ -17,6 +16,7 @@ export type RecipientRecord = {
   id: number;
   fullName: string;
   profile: ProtocolValuesRecord;
+  orderCount?: number;
   protocolCount: number;
   registrationCount: number;
   individualSelectionDirectionCount: number;
@@ -82,6 +82,10 @@ export type DatabaseAction =
   | 'saved-options:remember'
   | 'saved-options:rename'
   | 'saved-options:remove'
+  | 'orders:list-records'
+  | 'orders:load'
+  | 'orders:save-workspace'
+  | 'orders:save-record'
   | 'working-drafts:reset'
   | 'protocol-draft:load'
   | 'protocol-draft:save'
@@ -110,7 +114,6 @@ export type DatabaseRequest = {
   action: DatabaseAction;
   payload?: unknown;
 };
-
 export type DatabaseResponse = {
   id: number;
   ok: boolean;
