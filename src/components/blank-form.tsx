@@ -71,8 +71,6 @@ export const BlankForm = ({ page }: { page: WardPage }) => {
         <div className="toolbar-wrap">
           <RecipientToolbar
             recipientName={recipient?.fullName}
-            recipientAbo={recipient?.profile.recipientAbo}
-            recipientRh={recipient?.profile.recipientRh}
             currentRecipientAvailable={Boolean(recipient)}
             onOpenCurrentRecipient={openRecipients}
             onOpenRecipients={openRecipients}
