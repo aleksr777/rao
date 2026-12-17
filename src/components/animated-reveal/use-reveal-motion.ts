@@ -1,36 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-
-const easing = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
-
-const startTransition = (
-  root: HTMLDivElement,
-  next: number,
-  open: boolean,
-  duration: number,
-  finish: () => void,
-) => {
-  if (
-    typeof CSS === 'undefined' ||
-    typeof CSS.supports !== 'function' ||
-    !CSS.supports('transition', 'height 180ms ease')
-  ) {
-    return null;
-  }
-
-  // Commit the starting height before setting the transition's destination.
-  root.style.transition = 'none';
-  root.getBoundingClientRect();
-  root.style.transition = `height ${duration}ms ${easing}, opacity ${duration}ms ${easing}`;
-  root.style.height = `${next}px`;
-  root.style.opacity = String(Number(open));
-
-  // A timer also completes transitions that do not dispatch transitionend.
-  const timer = window.setTimeout(finish, duration + 50);
-  return () => {
-    window.clearTimeout(timer);
-    root.style.transition = '';
-  };
-};
+import { revealEasing, startRevealTransition } from './reveal-transition';
 
 export const useRevealMotion = (
   ref: RefObject<HTMLDivElement>,
@@ -93,7 +62,7 @@ export const useRevealMotion = (
               { height: `${from}px`, opacity },
               { height: `${next}px`, opacity: Number(open) },
             ],
-            { duration, easing, fill: 'both' },
+            { duration, easing: revealEasing, fill: 'both' },
           );
           if (animation.finished && typeof animation.finished.then === 'function') {
             const current = animation;
@@ -112,7 +81,7 @@ export const useRevealMotion = (
         }
       }
 
-      cancelMotion = startTransition(root, next, open, duration, finish);
+      cancelMotion = startRevealTransition(root, { next, open, duration }, finish);
       if (!cancelMotion) finish();
     };
     resize();
