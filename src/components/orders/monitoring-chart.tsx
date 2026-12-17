@@ -3,7 +3,6 @@ import { HourlyGrid } from './hourly-grid';
 const rows = [
   'Температура тела',
   'АД сист. / диаст.',
-  'АД среднее',
   'ЧСС',
   'ЧДД',
   <>
